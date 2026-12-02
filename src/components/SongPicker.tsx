@@ -1,19 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 export type Song = { title: string; artist: string };
 type Hit = Song & { art: string | null };
 
-export function SongPicker({
-  value,
-  onChange,
-  placeholder = "Search a song…",
-}: {
-  value: Song | null;
-  onChange: (s: Song | null) => void;
-  placeholder?: string;
-}) {
+export function SongPicker({ value, onChange, label }: { value: Song | null; onChange: (s: Song | null) => void; label: string }) {
+  const id = useId();
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
   const [open, setOpen] = useState(false);
@@ -39,84 +32,59 @@ export function SongPicker({
 
   if (value) {
     return (
-      <div className="flex items-center justify-between gap-2 rounded-xl border border-pink/50 bg-ink-2 px-3 py-2.5">
-        <span className="truncate">
-          <span className="font-semibold">{value.title}</span> <span className="text-muted">— {value.artist}</span>
-        </span>
-        <button type="button" onClick={() => onChange(null)} className="text-sm text-muted hover:text-cream">
-          change
-        </button>
+      <div className="field">
+        <span>{label}</span>
+        <div className="song__chosen">
+          <span><b>{value.title}</b> <span className="muted">, {value.artist}</span></span>
+          <button type="button" className="plain-btn" onClick={() => onChange(null)}>Change</button>
+        </div>
       </div>
     );
   }
 
   if (manual) {
-    const commit = (next: Song) => {
-      setM(next);
-    };
     return (
-      <div className="space-y-2">
-        <div className="grid grid-cols-2 gap-2">
-          <input className="field" placeholder="Song title" value={m.title} onChange={(e) => commit({ ...m, title: e.target.value })} />
-          <input className="field" placeholder="Artist" value={m.artist} onChange={(e) => commit({ ...m, artist: e.target.value })} />
+      <div className="field">
+        <span>{label}</span>
+        <div className="grid2">
+          <input aria-label={`${label}: title`} placeholder="Song title" value={m.title} onChange={(e) => setM({ ...m, title: e.target.value })} />
+          <input aria-label={`${label}: artist`} placeholder="Artist" value={m.artist} onChange={(e) => setM({ ...m, artist: e.target.value })} />
         </div>
-        <div className="flex gap-3 text-sm">
-          <button
-            type="button"
-            disabled={!m.title.trim() || !m.artist.trim()}
-            onClick={() => onChange({ title: m.title.trim(), artist: m.artist.trim() })}
-            className="rounded-lg bg-ink-3 px-3 py-1.5 disabled:opacity-40"
-          >
+        <div className="btn-row">
+          <button type="button" className="btn btn--secondary" disabled={!m.title.trim() || !m.artist.trim()} onClick={() => onChange({ title: m.title.trim(), artist: m.artist.trim() })}>
             Use this song
           </button>
-          <button type="button" onClick={() => setManual(false)} className="text-muted underline">
-            back to search
-          </button>
+          <button type="button" className="plain-btn" onClick={() => setManual(false)}>Search instead</button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="relative">
+    <div className="field song">
+      <label htmlFor={id}>{label}</label>
       <input
-        className="field"
-        placeholder={placeholder}
+        id={id}
+        placeholder="Search a song or artist"
+        autoComplete="off"
         value={q}
         onChange={(e) => setQ(e.target.value)}
         onFocus={() => hits.length && setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 150)}
       />
       {open && (
-        <ul className="absolute z-20 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-ink-3 bg-ink-2 shadow-2xl">
+        <ul className="song__list">
           {hits.map((h) => (
             <li key={`${h.title}|${h.artist}`}>
-              <button
-                type="button"
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => {
-                  onChange({ title: h.title, artist: h.artist });
-                  setQ("");
-                  setOpen(false);
-                }}
-                className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-ink-3"
-              >
-                {h.art ? <img src={h.art} alt="" className="h-9 w-9 rounded" /> : <span className="h-9 w-9 rounded bg-ink-3" />}
-                <span className="min-w-0">
-                  <span className="block truncate font-medium">{h.title}</span>
-                  <span className="block truncate text-sm text-muted">{h.artist}</span>
-                </span>
+              <button type="button" className="song__opt" onMouseDown={(e) => e.preventDefault()} onClick={() => { onChange({ title: h.title, artist: h.artist }); setQ(""); setOpen(false); }}>
+                {h.art ? <img src={h.art} alt="" /> : <span className="ph" />}
+                <span>{h.title}<small>{h.artist}</small></span>
               </button>
             </li>
           ))}
           <li>
-            <button
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => { setManual(true); setM({ title: q, artist: "" }); setOpen(false); }}
-              className="w-full px-3 py-2 text-left text-sm text-muted hover:bg-ink-3"
-            >
-              Can&apos;t find it? Type it in →
+            <button type="button" className="song__opt" onMouseDown={(e) => e.preventDefault()} onClick={() => { setManual(true); setM({ title: q, artist: "" }); setOpen(false); }}>
+              <span className="muted">Not listed? Type the title and artist</span>
             </button>
           </li>
         </ul>

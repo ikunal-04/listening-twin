@@ -6,145 +6,111 @@ import { SIGNS } from "@/lib/match";
 import { SongPicker, type Song } from "./SongPicker";
 
 type Shared = { song: Song | null; plays: string };
+type Country = { code: string; name: string };
 
-function Section({ n, title, hint, children }: { n: string; title: string; hint?: string; children: React.ReactNode }) {
+function Select({ id, name, label, options }: { id: string; name: string; label: string; options: { value: string; label: string }[] }) {
   return (
-    <section className="space-y-4 rounded-2xl border border-ink-3 bg-ink/60 p-5">
-      <div>
-        <p className="font-display text-xs font-extrabold uppercase tracking-widest text-pink">{n}</p>
-        <h2 className="font-display text-xl font-extrabold">{title}</h2>
-        {hint && <p className="text-sm text-muted">{hint}</p>}
-      </div>
-      {children}
-    </section>
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} name={name} required defaultValue="">
+        <option value="" disabled>Choose</option>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+    </div>
   );
 }
 
-function Label({ text, children }: { text: string; children: React.ReactNode }) {
-  return (
-    <label className="block space-y-1.5">
-      <span className="text-sm text-muted">{text}</span>
-      {children}
-    </label>
-  );
-}
-
-function SignSelect({ name }: { name: string }) {
-  return (
-    <select name={name} className="field" required defaultValue="">
-      <option value="" disabled>Star sign</option>
-      {SIGNS.map((s) => <option key={s}>{s}</option>)}
-    </select>
-  );
-}
-
-function CountrySelect({ name, countries }: { name: string; countries: { code: string; name: string }[] }) {
-  return (
-    <select name={name} className="field" required defaultValue="">
-      <option value="" disabled>Country</option>
-      {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-    </select>
-  );
-}
-
-export function EntryForm({ countries }: { countries: { code: string; name: string }[] }) {
+export function EntryForm({ countries }: { countries: Country[] }) {
   const [state, action, pending] = useActionState<FormState, FormData>(submitEntry, { error: null });
   const [top, setTop] = useState<Song | null>(null);
   const [twinTop, setTwinTop] = useState<Song | null>(null);
   const [shared, setShared] = useState<Shared[]>([{ song: null, plays: "" }]);
   const [adult, setAdult] = useState(false);
-
-  const setRow = (i: number, patch: Partial<Shared>) =>
-    setShared((rows) => rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const signs = SIGNS.map((s) => ({ value: s, label: s }));
+  const ctry = countries.map((c) => ({ value: c.code, label: c.name }));
+  const setRow = (i: number, patch: Partial<Shared>) => setShared((rows) => rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));
 
   return (
-    <form action={action} className="space-y-5">
+    <form action={action} className="app-wrap" style={{ width: "100%" }}>
       <input type="hidden" name="top" value={top ? JSON.stringify(top) : ""} />
       <input type="hidden" name="twinTop" value={twinTop ? JSON.stringify(twinTop) : ""} />
-      <input
-        type="hidden"
-        name="shared"
-        value={JSON.stringify(shared.filter((r) => r.song).map((r) => ({ ...r.song, plays: r.plays })))}
-      />
+      <input type="hidden" name="shared" value={JSON.stringify(shared.filter((r) => r.song).map((r) => ({ ...r.song, plays: r.plays })))} />
 
-      <Section n="01" title="You" hint="So your twin's card can point to you.">
-        <div className="grid grid-cols-2 gap-3">
-          <Label text="Your star sign"><SignSelect name="sign" /></Label>
-          <Label text="Your country"><CountrySelect name="country" countries={countries} /></Label>
+      <div className="box">
+        <div className="box__head">
+          <h2>Your twin, from the Wrapped card</h2>
+          <p>Copy it exactly as Wrapped shows it.</p>
         </div>
-        <Label text="City / state (optional)"><input name="region" className="field" placeholder="e.g. Delhi" /></Label>
-        <div className="space-y-1.5">
-          <span className="text-sm text-muted">Your #1 song of the year</span>
-          <SongPicker value={top} onChange={setTop} />
+        <div className="grid2">
+          <Select id="twinSign" name="twinSign" label="Their star sign" options={signs} />
+          <Select id="twinCountry" name="twinCountry" label="Their country" options={ctry} />
         </div>
-      </Section>
-
-      <Section n="02" title="Your twin" hint="Copy exactly what your Wrapped twin card says.">
-        <div className="grid grid-cols-2 gap-3">
-          <Label text="Their star sign"><SignSelect name="twinSign" /></Label>
-          <Label text="Their country"><CountrySelect name="twinCountry" countries={countries} /></Label>
+        <div className="field">
+          <label htmlFor="twinRegion">Their city or state, if shown</label>
+          <input id="twinRegion" name="twinRegion" placeholder="Optional" />
         </div>
-        <Label text="Their city / state, if shown (optional)"><input name="twinRegion" className="field" /></Label>
-        <div className="space-y-1.5">
-          <span className="text-sm text-muted">Their top song</span>
-          <SongPicker value={twinTop} onChange={setTwinTop} />
-        </div>
-        <div className="space-y-2">
-          <span className="text-sm text-muted">Songs you both play (up to 5)</span>
+        <SongPicker label="Their top song" value={twinTop} onChange={setTwinTop} />
+        <div className="field" style={{ gap: "var(--s-3)" }}>
+          <span>Songs you both play, with the extra plays if Wrapped shows them</span>
           {shared.map((r, i) => (
-            <div key={i} className="flex items-start gap-2">
-              <div className="min-w-0 flex-1"><SongPicker value={r.song} onChange={(song) => setRow(i, { song })} /></div>
-              <input
-                inputMode="numeric"
-                className="field !w-24"
-                placeholder="× plays"
-                value={r.plays}
-                onChange={(e) => setRow(i, { plays: e.target.value.replace(/\D/g, "") })}
-              />
-              {shared.length > 1 && (
-                <button type="button" onClick={() => setShared((rows) => rows.filter((_, j) => j !== i))} className="px-1 pt-3 text-muted" aria-label="Remove">
-                  ✕
-                </button>
-              )}
+            <div key={i} className="song__row">
+              <SongPicker label={`Shared song ${i + 1}`} value={r.song} onChange={(song) => setRow(i, { song })} />
+              <div className="field">
+                <label htmlFor={`plays-${i}`}>Plays</label>
+                <input id={`plays-${i}`} inputMode="numeric" placeholder="58" value={r.plays} onChange={(e) => setRow(i, { plays: e.target.value.replace(/\D/g, "") })} />
+              </div>
+              {shared.length > 1 ? (
+                <button type="button" className="plain-btn" style={{ marginTop: 26 }} aria-label={`Remove shared song ${i + 1}`} onClick={() => setShared((rows) => rows.filter((_, j) => j !== i))}>✕</button>
+              ) : <span />}
             </div>
           ))}
           {shared.length < 5 && (
-            <button type="button" onClick={() => setShared((rows) => [...rows, { song: null, plays: "" }])} className="text-sm text-pink">
-              + add another
-            </button>
+            <div><button type="button" className="btn btn--secondary" onClick={() => setShared((rows) => [...rows, { song: null, plays: "" }])}>Add a shared song</button></div>
           )}
         </div>
-      </Section>
+      </div>
 
-      <Section n="03" title="If you find each other" hint="Your handle is only shown if you both press Reveal.">
-        <label className="flex items-center gap-2">
-          <input type="checkbox" name="isAdult" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="accent-pink" />
-          <span>I&apos;m 18 or older</span>
-        </label>
+      <div className="box">
+        <div className="box__head">
+          <h2>You</h2>
+          <p>So your twin’s card can point back at you.</p>
+        </div>
+        <div className="grid2">
+          <Select id="sign" name="sign" label="Your star sign" options={signs} />
+          <Select id="country" name="country" label="Your country" options={ctry} />
+        </div>
+        <div className="field">
+          <label htmlFor="region">Your city or state</label>
+          <input id="region" name="region" placeholder="Optional" />
+        </div>
+        <SongPicker label="Your number one song of the year" value={top} onChange={setTop} />
+      </div>
+
+      <div className="box">
+        <div className="box__head">
+          <h2>If you find each other</h2>
+          <p>Your handle stays hidden until both of you press Reveal.</p>
+        </div>
+        <label className="check"><input type="checkbox" name="isAdult" checked={adult} onChange={(e) => setAdult(e.target.checked)} />I am 18 or older</label>
         {adult ? (
-          <div className="grid grid-cols-[8rem_1fr] gap-2">
-            <select name="handlePlatform" className="field">
-              <option value="twitter">X / Twitter</option>
-              <option value="instagram">Instagram</option>
-            </select>
-            <input name="handle" className="field" placeholder="@yourhandle" required />
+          <div className="grid2">
+            <div className="field">
+              <label htmlFor="handlePlatform">Where to find you</label>
+              <select id="handlePlatform" name="handlePlatform" defaultValue="twitter"><option value="twitter">X</option><option value="instagram">Instagram</option></select>
+            </div>
+            <div className="field">
+              <label htmlFor="handle">Your handle</label>
+              <input id="handle" name="handle" placeholder="@yourname" autoComplete="off" required />
+            </div>
           </div>
         ) : (
-          <p className="text-sm text-muted">Under 18? You still get your twin score — swapping handles is 18+ only.</p>
+          <p className="hint">Under 18, you still get your match and score. Swapping handles is for 18 and over.</p>
         )}
-        <label className="flex items-start gap-2 text-sm text-muted">
-          <input type="checkbox" name="consent" required className="mt-1 accent-pink" />
-          <span>I agree to my answers being used to match me. Nothing is public; I can delete it anytime.</span>
-        </label>
-      </Section>
+        <label className="check hint"><input type="checkbox" name="consent" required />Use my answers to match me. Nothing is public, and I can delete it any time.</label>
+      </div>
 
-      {state.error && <p className="rounded-xl bg-pink/15 px-4 py-3 text-pink">{state.error}</p>}
-      <button
-        disabled={pending}
-        className="w-full rounded-2xl bg-pink px-6 py-4 font-display text-lg font-extrabold text-ink transition hover:brightness-110 disabled:opacity-60"
-      >
-        {pending ? "Looking…" : "Find my twin"}
-      </button>
+      {state.error && <p className="err" role="alert">{state.error}</p>}
+      <button className="btn btn--primary btn-block" disabled={pending}>{pending ? "Matching…" : "Find my twin"}</button>
     </form>
   );
 }

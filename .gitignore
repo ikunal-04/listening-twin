@@ -40,3 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .neon
+
+# design kit runs
+shots/
+.taste-skill/chrome-*
+.taste-skill/gate/

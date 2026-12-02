@@ -6,43 +6,29 @@ import { countryName } from "@/lib/countries";
 import { CopyButton, DeleteButton, RevealButtons } from "@/components/TwinActions";
 
 export const instant = false;
-
 export const metadata: Metadata = { title: "Your listening twin", robots: { index: false } };
 
-const BADGE = {
-  exact: { text: "It's them 🎯", cls: "bg-sun text-ink" },
-  likely: { text: "Very likely your twin", cls: "bg-pink text-ink" },
-  closest: { text: "Closest twin so far", cls: "bg-violet text-ink" },
-} as const;
+const BADGE = { exact: "It’s them", likely: "Very likely them", closest: "Closest twin so far" } as const;
 
 function TwinCard({ t, secret, request }: { t: TwinView; secret: string; request?: boolean }) {
-  const b = BADGE[t.result.kind];
   return (
-    <article className="space-y-4 rounded-3xl border border-ink-3 bg-ink-2 p-6">
-      <div className="flex items-center justify-between">
-        <span className={`rounded-full px-3 py-1 text-xs font-bold ${b.cls}`}>{request ? "Wants to connect 👋" : b.text}</span>
-        <span className="font-display text-4xl font-extrabold">{t.result.score}%</span>
+    <article className="twin">
+      <div className="twin__top">
+        <span className={t.result.kind === "closest" && !request ? "badge badge--quiet" : "badge"}>{request ? "Thinks you are their twin" : BADGE[t.result.kind]}</span>
+        <span className="twin__score">{t.result.score}%</span>
       </div>
-      <p className="font-display text-2xl font-extrabold">
-        A {t.sign} in {t.region ? `${t.region}, ` : ""}{countryName(t.country)}
-      </p>
-      <p className="text-muted">Top song: <span className="text-cream">{t.topLabel}</span></p>
+      <p className="twin__who">A {t.sign} in {t.region ? `${t.region}, ` : ""}{countryName(t.country)}</p>
+      <p className="twin__meta">Their top song: <b>{t.topLabel}</b></p>
       {t.sharedLabels.length > 0 && (
-        <ul className="space-y-1 text-sm">
-          {t.sharedLabels.map((l) => <li key={l}>🎧 {l}</li>)}
-        </ul>
+        <ul className="songs">{t.sharedLabels.map((l) => <li key={l}><span>{l}</span><em>both</em></li>)}</ul>
       )}
       {t.handle ? (
-        <a
-          href={t.handle.platform === "instagram" ? `https://instagram.com/${t.handle.handle}` : `https://x.com/${t.handle.handle}`}
-          target="_blank"
-          className="block rounded-2xl bg-sun px-4 py-3 text-center font-display text-xl font-extrabold text-ink"
-        >
-          @{t.handle.handle} on {t.handle.platform === "instagram" ? "Instagram" : "X"} →
+        <a className="handle" target="_blank" rel="noreferrer" href={t.handle.platform === "instagram" ? `https://instagram.com/${t.handle.handle}` : `https://x.com/${t.handle.handle}`}>
+          @{t.handle.handle} on {t.handle.platform === "instagram" ? "Instagram" : "X"}
         </a>
       ) : (
         <>
-          {t.theyRevealed && !t.iRevealed && <p className="text-sm text-sun">They already pressed reveal. Your turn.</p>}
+          {t.theyRevealed && !t.iRevealed && <p className="note">They already pressed Reveal. Your turn.</p>}
           <RevealButtons secret={secret} targetId={t.id} iRevealed={t.iRevealed} canReveal={t.canReveal} />
         </>
       )}
@@ -63,53 +49,51 @@ export default async function Me({ params, searchParams }: PageProps<"/me/[secre
   const publicUrl = `${origin}/l/${me.id}`;
   const found = twins.find((t) => t.result.kind !== "closest");
   const tweet = found
-    ? `I found my Spotify Wrapped listening twin 🎯 ${found.result.score}% match. Find yours:`
-    : `Looking for my Wrapped listening twin 👀 a ${me.twinSign} in ${countryName(me.twinCountry)} whose top song is ${me.twinTopLabel}. Is this you?`;
+    ? `I found my Spotify Wrapped listening twin. ${found.result.score}% match. Find yours:`
+    : `Looking for my Wrapped listening twin: a ${me.twinSign} in ${countryName(me.twinCountry)} whose top song is ${me.twinTopLabel}. Is this you?`;
 
   return (
-    <div className="space-y-8">
+    <div className="app-wrap">
       {isNew && (
-        <div className="space-y-3 rounded-2xl border border-sun/60 bg-sun/10 p-4">
-          <p className="font-semibold text-sun">Save this page. It&apos;s your private link — there&apos;s no login.</p>
-          <p className="text-sm text-muted">Come back to see if your twin showed up.</p>
-          <CopyButton text={privateUrl} label="Copy my private link" />
+        <div className="notice">
+          <p><b>Bookmark this page.</b> It is your private link and there is no login.</p>
+          <p className="hint">Come back to see if your twin has signed up.</p>
+          <div><CopyButton text={privateUrl} label="Copy my private link" /></div>
         </div>
       )}
 
-      <h1 className="font-display text-4xl font-extrabold tracking-tight">Your listening twin</h1>
+      <div className="app-head">
+        <p className="kicker">Your page</p>
+        <h1>Your listening twin</h1>
+      </div>
 
       {twins.length === 0 ? (
-        <div className="space-y-2 rounded-3xl border border-dashed border-ink-3 p-6">
-          <p className="font-display text-2xl font-extrabold">No twin yet.</p>
-          <p className="text-muted">Nobody close has signed up yet. Post your card below — your twin might be one retweet away.</p>
+        <div className="box">
+          <div className="box__head"><h2>No match yet</h2><p>Nobody close has typed in their card so far. Post your card on X: your twin may be one repost away.</p></div>
         </div>
       ) : (
         twins.map((t) => <TwinCard key={t.id} t={t} secret={secret} />)
       )}
 
       {requests.length > 0 && (
-        <div className="space-y-4">
-          <h2 className="font-display text-2xl font-extrabold">They think you&apos;re their twin</h2>
+        <div className="app-wrap">
+          <div className="app-head"><h1 style={{ fontSize: "var(--t-h3)" }}>People who think you are their twin</h1></div>
           {requests.map((t) => <TwinCard key={t.id} t={t} secret={secret} request />)}
         </div>
       )}
 
-      <section className="space-y-3 rounded-2xl bg-ink-2/70 p-5">
-        <h2 className="font-display text-xl font-extrabold">Help your twin find you</h2>
-        <p className="text-sm text-muted">Shares only what your Wrapped says about your twin, never you or your handle.</p>
-        <div className="flex flex-wrap gap-2">
-          <a
-            target="_blank"
-            href={`https://x.com/intent/post?${new URLSearchParams({ text: tweet, url: found ? origin : publicUrl })}`}
-            className="rounded-xl bg-cream px-4 py-2 text-sm font-semibold text-ink"
-          >
-            Post on X
-          </a>
+      <div className="box">
+        <div className="box__head">
+          <h2>Help your twin find you</h2>
+          <p>The post shows what Wrapped says about your twin. Never you, never your handle.</p>
+        </div>
+        <div className="btn-row">
+          <a className="btn btn--primary" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?${new URLSearchParams({ text: tweet, url: found ? origin : publicUrl })}`}>Post on X</a>
           <CopyButton text={publicUrl} label="Copy share link" />
         </div>
-      </section>
+      </div>
 
-      <div className="flex items-center justify-between border-t border-ink-3 pt-4">
+      <div className="row-end">
         <CopyButton text={privateUrl} label="Copy my private link" />
         <DeleteButton secret={secret} />
       </div>

@@ -1,0 +1,20 @@
+{
+ "palettes": [
+  "blue-black-cornflower"
+ ],
+ "types": [
+  "epilogue"
+ ],
+ "dealt": [
+  "epilogue",
+  "urbanist",
+  "bricolage"
+ ],
+ "moments": [
+  {
+   "id": "pinned-chapters",
+   "at": "2026-12-02T21:52:34.887Z",
+   "seed": "d77ea587"
+  }
+ ]
+}

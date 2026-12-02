@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // the design kit (tasteskill), copied as plain files
+    "public/assets/**",
+    ".taste-skill/**",
+    "shots/**",
   ]),
 ]);
 

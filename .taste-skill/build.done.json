@@ -1,0 +1,10 @@
+{
+ "page": null,
+ "dir": "/Users/kunalgarg/.t3/projects/job-hunt/listening-twin",
+ "kind": "software",
+ "start": "2026-12-02T21:52:29.468Z",
+ "by": "start.mjs",
+ "url": "http://localhost:3140/",
+ "category": "a twin finder for Spotify Wrapped listeners",
+ "primary": "Find my twin"
+}

@@ -10,7 +10,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const e = await getById((await params).id);
   if (!e) return ogCard({ kicker: "Listening twin", title: "Find the stranger from your Wrapped", lines: [] });
   return ogCard({
-    kicker: "Missing: my listening twin",
+    kicker: "Looking for my Wrapped twin",
     title: `A ${e.twinSign} in ${countryName(e.twinCountry)}. Top song: ${e.twinTopLabel}`,
     lines: e.shared.map((s) => `${s.label}${s.plays ? ` ×${s.plays}` : ""}`),
   });
