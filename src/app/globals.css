@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #120d1d;
+  --ink-2: #1d1530;
+  --ink-3: #2a2044;
+  --cream: #fdf3e7;
+  --muted: #b9abc9;
+  --pink: #ff5fa2;
+  --violet: #9b7bff;
+  --sun: #ffc94d;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-cream: var(--cream);
+  --color-muted: var(--muted);
+  --color-pink: var(--pink);
+  --color-violet: var(--violet);
+  --color-sun: var(--sun);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+body {
+  background: var(--ink);
+  color: var(--cream);
+}
+
+.glow {
+  background:
+    radial-gradient(60rem 30rem at 10% -10%, rgba(255, 95, 162, 0.25), transparent 60%),
+    radial-gradient(50rem 30rem at 100% 0%, rgba(155, 123, 255, 0.25), transparent 60%),
+    var(--ink);
+}
+
+.field {
+  width: 100%;
+  border-radius: 0.75rem;
+  background: var(--ink-2);
+  border: 1px solid var(--ink-3);
+  padding: 0.7rem 0.9rem;
+  color: var(--cream);
+  outline: none;
+}
+.field:focus { border-color: var(--pink); }
+.field::placeholder { color: #7d6f90; }
+select.field { appearance: none; }
