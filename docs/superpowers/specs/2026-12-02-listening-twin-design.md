@@ -3,6 +3,13 @@
 Date: 2026-12-02
 Status: Approved design, pre-implementation
 
+> **Ship-today cut (2026-12-02, supersedes conflicting sections below):**
+> - Age is NOT a matching factor anywhere. No age fields; only an "I'm 18+" checkbox (gates reveal).
+> - No email / magic link / Resend. On submit the user gets a private secret link
+>   (`/me/<secret>`) to bookmark; that link is their session for viewing matches, reveal, edit, delete.
+> - No Upstash rate limiting in v1 (add if abused).
+> - Deferred: match emails, reports table, unverified-entry cleanup.
+
 ## 1. Problem
 
 Spotify Wrapped 2026 shows each user an anonymous "listening twin": age, star sign,
@@ -76,7 +83,6 @@ All matching is plain SQL/TypeScript, with no ML.
 
 ### 6.1 Describes(X → Y)
 X's twin description fits Y's real details when all of these hold:
-- `|X.twin_age − Y.age| ≤ 1` (birthdays and rounding)
 - `X.twin_sign = Y.sign`
 - `X.twin_country = Y.country` (region is ignored if either side left it blank; if both are given, it must match after normalization)
 
@@ -94,7 +100,7 @@ For a pair that isn't exact, sum the following and cap at 100:
 - Shared-song overlap (songs in both A's and B's shared-songs lists): 15 each, max 45
 - Top song: `A.top == B.top` → 15; `A.twin_top == B.top` or `B.twin_top == A.top` → 15 each
 - `Describes(A → B)` → 10; `Describes(B → A)` → 10
-- If neither Describes holds: same country +5, age within 3 years +5
+- If neither Describes holds: same country +5
 
 Only pairs scoring ≥ 20 are shown. Each user sees their single best match.
 
