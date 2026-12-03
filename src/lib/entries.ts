@@ -1,12 +1,13 @@
 import "server-only";
-import { and, eq, inArray, ne, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, ne, or } from "drizzle-orm";
 import { customAlphabet } from "nanoid";
 import { db } from "@/db";
-import { blocks, entries, reveals, type SharedSong } from "@/db/schema";
+import { blocks, entries, reveals } from "@/db/schema";
 import { best, classify, MIN_SCORE, type MatchResult, type Profile } from "./match";
 import { shouldNotify } from "./notify";
 import { matchEmail, revealEmail, sendEmail, siteUrl, welcomeEmail, type TwinSummary } from "./email";
 import { countryName } from "./countries";
+import { describeTwin } from "./card";
 
 type Entry = typeof entries.$inferSelect;
 const id = customAlphabet("abcdefghijkmnpqrstuvwxyz23456789", 10);
@@ -14,57 +15,66 @@ const secret = customAlphabet("abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ2
 
 export interface NewEntry {
   sign: string;
+  age: number;
   country: string;
-  region: string | null;
-  top: { key: string; label: string };
+  city: string | null;
   twinSign: string;
+  twinAge: number;
   twinCountry: string;
-  twinRegion: string | null;
-  twinTop: { key: string; label: string };
-  shared: SharedSong[];
-  isAdult: boolean;
+  twinCity: string | null;
+  twinListens: string | null;
+  twinJoined: string | null;
   handlePlatform: "twitter" | "instagram" | null;
   handle: string | null;
   email: string | null;
 }
 
+/** Entries from the first, typed-in-songs version have no ages and take no part in matching. */
+export const isLegacy = (e: Entry) => e.age === null || e.twinAge === null;
+
 const toProfile = (e: Entry): Profile => ({
   id: e.id,
   sign: e.sign,
+  age: e.age ?? -100,
   country: e.country,
-  topKey: e.topKey,
+  city: e.region,
   twinSign: e.twinSign,
+  twinAge: e.twinAge ?? -100,
   twinCountry: e.twinCountry,
-  twinTopKey: e.twinTopKey,
-  sharedKeys: e.shared.map((s) => s.key),
+  twinCity: e.twinRegion,
 });
 
 export async function createEntry(input: NewEntry): Promise<{ id: string; secret: string }> {
   const s = secret();
   const newId = id();
-  const songKeys = [...new Set([input.top.key, input.twinTop.key, ...input.shared.map((x) => x.key)])];
+  const isAdult = input.age >= 18;
   await db.insert(entries).values({
     id: newId,
     secret: s,
     sign: input.sign,
+    age: input.age,
     country: input.country,
-    region: input.region,
-    topKey: input.top.key,
-    topLabel: input.top.label,
+    region: input.city,
     twinSign: input.twinSign,
+    twinAge: input.twinAge,
     twinCountry: input.twinCountry,
-    twinRegion: input.twinRegion,
-    twinTopKey: input.twinTop.key,
-    twinTopLabel: input.twinTop.label,
-    shared: input.shared,
-    songKeys,
-    isAdult: input.isAdult,
-    handlePlatform: input.isAdult ? input.handlePlatform : null,
-    handle: input.isAdult ? input.handle : null,
+    twinRegion: input.twinCity,
+    twinListens: input.twinListens,
+    twinJoined: input.twinJoined,
+    isAdult,
+    handlePlatform: isAdult && input.handle ? input.handlePlatform : null,
+    handle: isAdult ? input.handle : null,
     email: input.email,
   });
   return { id: newId, secret: s };
 }
+
+/** "a 20-year-old Libra close to New Braunfels, United States": what this entry's card says. */
+export const twinLine = (e: Entry) =>
+  describeTwin({ sign: e.twinSign, age: e.twinAge, city: e.twinRegion, country: e.twinCountry }, countryName);
+/** The same, for the person themselves. */
+export const selfLine = (e: Entry) =>
+  describeTwin({ sign: e.sign, age: e.age, city: e.region, country: e.country }, countryName);
 
 export const getBySecret = async (s: string) =>
   (await db.select().from(entries).where(eq(entries.secret, s)).limit(1))[0] ?? null;
@@ -81,29 +91,29 @@ async function blockedIds(meId: string): Promise<Set<string>> {
 }
 
 async function candidates(me: Entry): Promise<Entry[]> {
+  if (isLegacy(me)) return [];
   return db
     .select()
     .from(entries)
     .where(
       and(
         ne(entries.id, me.id),
+        isNotNull(entries.age),
+        isNotNull(entries.twinAge),
         or(
-          sql`${entries.songKeys} && ${sql.param(me.songKeys)}::text[]`,
-          and(eq(entries.sign, me.twinSign), eq(entries.country, me.twinCountry)),
-          and(eq(entries.twinSign, me.sign), eq(entries.twinCountry, me.country)),
+          eq(entries.country, me.twinCountry),
+          eq(entries.twinCountry, me.country),
+          and(eq(entries.sign, me.twinSign), eq(entries.age, me.twinAge!)),
+          and(eq(entries.twinSign, me.sign), eq(entries.twinAge, me.age!)),
         ),
       ),
     )
-    .limit(500);
+    .limit(1000);
 }
 
 export interface TwinView {
   id: string;
-  sign: string;
-  country: string;
-  region: string | null;
-  topLabel: string;
-  sharedLabels: string[];
+  who: string;
   result: MatchResult;
   iRevealed: boolean;
   theyRevealed: boolean;
@@ -113,21 +123,16 @@ export interface TwinView {
 
 function view(me: Entry, other: Entry, out: Set<string>, inc: Set<string>, result?: MatchResult): TwinView {
   const r = result ?? classify(toProfile(me), toProfile(other));
-  const labels = new Map(me.shared.map((s) => [s.key, s.label]));
   const iRevealed = out.has(other.id);
   const theyRevealed = inc.has(other.id);
   const mutual = iRevealed && theyRevealed && me.isAdult && other.isAdult;
   return {
     id: other.id,
-    sign: other.sign,
-    country: other.country,
-    region: other.region,
-    topLabel: other.topLabel,
-    sharedLabels: r.sharedKeys.map((k) => labels.get(k) ?? k),
+    who: selfLine(other),
     result: r,
     iRevealed,
     theyRevealed,
-    canReveal: me.isAdult && other.isAdult,
+    canReveal: me.isAdult && other.isAdult && !!me.handle && !!other.handle,
     handle: mutual && other.handle ? { platform: other.handlePlatform ?? "twitter", handle: other.handle } : null,
   };
 }
@@ -173,6 +178,7 @@ export async function reveal(s: string, targetId: string): Promise<string | null
   const other = await getById(targetId);
   if (!me || !other || me.id === other.id) return "Not found";
   if (!me.isAdult || !other.isAdult) return "Reveal is 18+ only";
+  if (!me.handle || !other.handle) return "Both of you need a handle to swap";
   if ((await blockedIds(me.id)).has(other.id)) return "Not available";
   const theyAsked = (
     await db.select().from(reveals).where(and(eq(reveals.fromId, other.id), eq(reveals.toId, me.id)))
@@ -206,8 +212,7 @@ const pageLink = (e: Entry) => `${siteUrl()}/me/${e.secret}`;
 const summary = (other: Entry, r: MatchResult): TwinSummary => ({
   kind: r.kind,
   score: r.score,
-  who: `A ${other.sign} in ${other.region ? `${other.region}, ` : ""}${countryName(other.country)}`,
-  topLabel: other.topLabel,
+  who: selfLine(other),
 });
 
 async function markNotified(e: Entry, matchId: string, score: number) {

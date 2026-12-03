@@ -3,19 +3,12 @@ import { inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { entries } from "@/db/schema";
 import { block, createEntry, getBySecret, getDashboard, reveal, type NewEntry } from "@/lib/entries";
-import { songKey } from "@/lib/normalize";
 
 const run = process.env.DATABASE_URL ? describe : describe.skip;
-const song = (t: string, a: string) => ({ key: songKey(t, a), label: `${t} — ${a}` });
-const KHAT = song("Khat", "Navjot Ahuja");
-const SIX = song("Secrets After Six", "Band");
-const SAT = song("Satellite Station", "Other");
 
 const base = (o: Partial<NewEntry>): NewEntry => ({
-  sign: "Leo", country: "IN", region: null, top: KHAT,
-  twinSign: "Libra", twinCountry: "US", twinRegion: null, twinTop: SIX,
-  shared: [{ ...KHAT, plays: 58 }, { ...SAT, plays: null }],
-  isAdult: true, handlePlatform: "twitter", handle: "me_handle", email: null, ...o,
+  sign: "Leo", age: 22, country: "IN", city: "Delhi", twinSign: "Libra", twinAge: 20, twinCountry: "US", twinCity: "Austin", twinListens: null, twinJoined: null,
+  handlePlatform: "twitter", handle: "h", email: null, ...o,
 });
 
 run("full flow", () => {
@@ -23,9 +16,9 @@ run("full flow", () => {
   let a = "", b = "", kid = "", decoy = "";
   beforeAll(async () => {
     a = (await createEntry(base({}))).secret;
-    b = (await createEntry(base({ sign: "Libra", country: "US", top: SIX, twinSign: "Leo", twinCountry: "IN", twinTop: KHAT, handle: "twin_handle" }))).secret;
-    kid = (await createEntry(base({ sign: "Libra", country: "US", top: SIX, twinSign: "Leo", twinCountry: "IN", twinTop: KHAT, isAdult: false, handle: null, handlePlatform: null }))).secret;
-    decoy = (await createEntry(base({ sign: "Libra", country: "US", top: song("x", "y"), twinSign: "Aries", twinTop: song("z", "w"), shared: [{ ...song("q", "r"), plays: null }] }))).secret;
+    b = (await createEntry(base({ sign: "Libra", age: 20, country: "US", city: "Austin", twinSign: "Leo", twinAge: 22, twinCountry: "IN", twinCity: "Delhi", handle: "twin_handle" }))).secret;
+    kid = (await createEntry(base({ sign: "Libra", country: "US", city: "Austin", twinSign: "Leo", twinAge: 22, twinCountry: "IN", twinCity: "Delhi", age: 16, handle: null, handlePlatform: null }))).secret;
+    decoy = (await createEntry(base({ sign: "Aries", age: 60, country: "FR", city: null, twinSign: "Pisces", twinAge: 70, twinCountry: "JP", twinCity: null }))).secret;
     secrets.push(a, b, kid, decoy);
   });
   afterAll(async () => {

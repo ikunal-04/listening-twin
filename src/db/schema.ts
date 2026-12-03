@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 export type SharedSong = { key: string; label: string; plays: number | null };
@@ -7,18 +8,24 @@ export const entries = pgTable(
   {
     id: text("id").primaryKey(), // public, used in share links
     secret: text("secret").notNull().unique(), // private session link
+    // You, typed in. The twin, read from the Wrapped screenshot. Song columns are from the first
+    // version (typed-in songs); those rows have no age and no longer match.
     sign: text("sign").notNull(),
+    age: integer("age"),
     country: text("country").notNull(),
-    region: text("region"),
-    topKey: text("top_key").notNull(),
-    topLabel: text("top_label").notNull(),
+    region: text("region"), // city
+    topKey: text("top_key"),
+    topLabel: text("top_label"),
     twinSign: text("twin_sign").notNull(),
+    twinAge: integer("twin_age"),
     twinCountry: text("twin_country").notNull(),
-    twinRegion: text("twin_region"),
-    twinTopKey: text("twin_top_key").notNull(),
-    twinTopLabel: text("twin_top_label").notNull(),
-    shared: jsonb("shared").$type<SharedSong[]>().notNull(),
-    songKeys: text("song_keys").array().notNull(),
+    twinRegion: text("twin_region"), // the city Wrapped says they are close to
+    twinListens: text("twin_listens"),
+    twinJoined: text("twin_joined"),
+    twinTopKey: text("twin_top_key"),
+    twinTopLabel: text("twin_top_label"),
+    shared: jsonb("shared").$type<SharedSong[]>().default([]).notNull(),
+    songKeys: text("song_keys").array().default(sql`'{}'::text[]`).notNull(),
     handlePlatform: text("handle_platform"),
     handle: text("handle"),
     isAdult: boolean("is_adult").notNull(),

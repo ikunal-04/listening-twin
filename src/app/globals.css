@@ -99,3 +99,34 @@
 .guide .prose { color: var(--ink); }
 .guide .prose ul { list-style: disc; } .guide .prose ol { list-style: decimal; }
 .guide .prose li::marker { color: var(--n-pink); }
+
+/* screenshot first: the drop zone, the reading state and the twin card */
+.drop { display: grid; justify-items: center; gap: var(--s-3); width: 100%; padding: var(--s-9) var(--s-6); border: 2px dashed color-mix(in oklab, var(--n-lime) 55%, transparent); border-radius: var(--r-lg); background: color-mix(in oklab, var(--n-lime) 6%, var(--surface)); color: var(--ink); font: inherit; text-align: center; cursor: pointer; transition: background .2s, border-color .2s, transform .2s; }
+.drop:hover, .drop--on { background: color-mix(in oklab, var(--n-lime) 14%, var(--surface)); border-color: var(--n-lime); }
+.drop:active { transform: scale(.99); }
+.drop__icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--n-lime); color: #0d0b12; }
+.drop__title { font: 800 clamp(24px, 1.2vw + 18px, 32px)/1.1 var(--font-display); letter-spacing: -0.03em; }
+.drop__sub { color: var(--muted); font-size: var(--t-small); max-width: 40ch; }
+.reading { display: flex; gap: var(--s-5); align-items: center; padding: var(--s-5); border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); }
+.reading__shot { width: 72px; height: 144px; object-fit: cover; object-position: top; border-radius: var(--r-sm); flex: none; }
+.reading__body { flex: 1; display: grid; gap: var(--s-3); }
+.reading__title { margin: 0; font: 700 var(--t-card)/1.2 var(--font-display); }
+.bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--n-lime); border-radius: 99px; transition: width .3s; }
+.tcard { display: grid; gap: var(--s-4); padding: var(--s-6); border-radius: var(--r-lg); background: radial-gradient(120% 80% at 50% 110%, color-mix(in oklab, var(--n-pink) 35%, transparent), transparent 60%), #141118; border: 1px solid color-mix(in oklab, var(--n-lime) 30%, transparent); color: #d7f36b; text-align: center; }
+.tcard__top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); text-align: left; }
+.tcard__label { color: var(--muted); font-size: var(--t-small); }
+.tcard__swap { background: none; border: 0; color: var(--n-lime); font: inherit; font-size: var(--t-small); text-decoration: underline; cursor: pointer; padding: var(--s-2) 0; min-height: 44px; }
+.tcard__note { margin: 0; padding: var(--s-3) var(--s-4); border-radius: var(--r-sm); background: color-mix(in oklab, var(--n-orange) 18%, transparent); color: var(--ink); font-size: var(--t-small); text-align: left; }
+.tcard__lead { font: 600 var(--t-lead)/1.2 var(--font-display); }
+.tcard__place { display: grid; grid-template-columns: 1fr auto; gap: var(--s-2); }
+.tcard input, .tcard select { width: 100%; min-height: 48px; padding: 6px 10px; border: 0; border-bottom: 2px dashed color-mix(in oklab, var(--n-lime) 40%, transparent); border-radius: 6px; background: transparent; color: #d7f36b; font: 800 clamp(20px, 1vw + 16px, 28px)/1.1 var(--font-display); letter-spacing: -0.02em; text-align: center; text-align-last: center; appearance: none; }
+.tcard select option { color: initial; }
+.tcard input::placeholder { color: color-mix(in oklab, #d7f36b 35%, transparent); }
+.tcard input:focus, .tcard select:focus { outline: none; background: rgb(215 243 107 / .08); border-bottom-style: solid; }
+.tcard__place input { font-size: clamp(26px, 2vw + 18px, 40px); }
+.tcard__grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-5) var(--s-4); margin-top: var(--s-3); }
+.tcard__grid label { display: grid; gap: 2px; font-size: var(--t-body); color: #d7f36b; }
+.tcard__hint { margin: 0; color: var(--muted); font-size: var(--t-small); }
+.handle-row { display: grid; grid-template-columns: 130px 1fr; gap: var(--s-2); }
+@media (max-width: 639px) { .tcard { padding: var(--s-5) var(--s-4); } .tcard__place { grid-template-columns: 1fr; } .drop { padding: var(--s-8) var(--s-5); } }

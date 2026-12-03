@@ -17,7 +17,7 @@ const FAQ = [
   ["What does the Audio Twin card show?", "Reported details include your twin's age, city, star sign, when they joined Spotify and how much they usually listen, and sometimes a genre or song you both play on repeat."],
   ["Who gets an Audio Twin?", "Only listeners aged 18 or over, and not every listener gets one."],
   ["Can I message my Audio Twin on Spotify?", "No. Spotify shares no identifying details with either twin and has announced no way to contact them."],
-  ["How do I find out who my Audio Twin is?", "Type in what your card says on Listening Twin. When your twin types in theirs, the two cards point at each other and you match. Handles are swapped only if you both press Reveal."],
+  ["How do I find out who my Audio Twin is?", "Add a screenshot of your card on Listening Twin. When your twin adds theirs, the two cards point at each other and you match. Handles are swapped only if you both press Reveal."],
 ] as const;
 
 const SOURCES = [
@@ -88,9 +88,9 @@ export default function Guide() {
 
         <h2>How to find your real Audio Twin</h2>
         <ol>
-          <li><strong>Copy your card.</strong> Type in your twin’s star sign, country and top song, and the songs you share.</li>
-          <li><strong>Add yourself.</strong> Your own sign, country and number one song, so your twin’s card can point back at you.</li>
-          <li><strong>Match.</strong> When your twin types in theirs, both cards describe each other and you get an exact match. Until then you see the closest twin on the site.</li>
+          <li><strong>Add your screenshot.</strong> Screenshot the Audio Twin card in Wrapped and add it. We read the age, star sign and city right on your phone.</li>
+          <li><strong>Add yourself.</strong> Your own age, star sign and city, so your twin’s card can point back at you.</li>
+          <li><strong>Match.</strong> When your twin adds theirs, both cards describe each other and you get an exact match. Until then you see the closest twin on the site.</li>
           <li><strong>Reveal.</strong> Handles stay hidden until you both press Reveal.</li>
         </ol>
         <p>Listening Twin is a free fan project. It never connects to your Spotify account and is not affiliated with Spotify.</p>

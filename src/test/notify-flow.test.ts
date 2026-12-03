@@ -10,15 +10,12 @@ vi.mock("@/lib/email", async (orig) => {
 const { db } = await import("@/db");
 const { entries, reveals } = await import("@/db/schema");
 const { createEntry, getBySecret, notifyAfterCreate, notifyReveal, reveal } = await import("@/lib/entries");
-const { songKey } = await import("@/lib/normalize");
 type NewEntry = import("@/lib/entries").NewEntry;
 
 const run = process.env.DATABASE_URL ? describe : describe.skip;
-const song = (t: string, a: string) => ({ key: songKey(t, a), label: `${t} — ${a}` });
-const KHAT = song("Khat", "Navjot Ahuja"), SIX = song("Secrets After Six", "Band"), SAT = song("Satellite Station", "Other");
 const base = (o: Partial<NewEntry>): NewEntry => ({
-  sign: "Leo", country: "IN", region: null, top: KHAT, twinSign: "Libra", twinCountry: "US", twinRegion: null, twinTop: SIX,
-  shared: [{ ...KHAT, plays: 58 }, { ...SAT, plays: null }], isAdult: true, handlePlatform: "twitter", handle: "h", email: null, ...o,
+  sign: "Leo", age: 22, country: "IN", city: "Delhi", twinSign: "Libra", twinAge: 20, twinCountry: "US", twinCity: "Austin", twinListens: null, twinJoined: null,
+  handlePlatform: "twitter", handle: "h", email: null, ...o,
 });
 
 run("notifications", () => {
@@ -33,7 +30,7 @@ run("notifications", () => {
     expect(sent).toEqual([{ to: "a@test.example", subject: "Your Listening Twin link" }]);
 
     sent.length = 0;
-    const b = await createEntry(base({ sign: "Libra", country: "US", top: SIX, twinSign: "Leo", twinCountry: "IN", twinTop: KHAT, email: "b@test.example" }));
+    const b = await createEntry(base({ sign: "Libra", age: 20, country: "US", city: "Austin", twinSign: "Leo", twinAge: 22, twinCountry: "IN", twinCity: "Delhi", email: "b@test.example" }));
     ids.push(b.id);
     await notifyAfterCreate(b.id);
     expect(sent).toContainEqual({ to: "b@test.example", subject: "We found your Audio Twin" });
@@ -42,7 +39,7 @@ run("notifications", () => {
 
     // a second identical twin does not trigger another email for A
     sent.length = 0;
-    const c = await createEntry(base({ sign: "Libra", country: "US", top: SIX, twinSign: "Leo", twinCountry: "IN", twinTop: KHAT }));
+    const c = await createEntry(base({ sign: "Libra", age: 20, country: "US", city: "Austin", twinSign: "Leo", twinAge: 22, twinCountry: "IN", twinCity: "Delhi" }));
     ids.push(c.id);
     await notifyAfterCreate(c.id);
     expect(sent.find((m) => m.to === "a@test.example")).toBeUndefined();

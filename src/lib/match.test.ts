@@ -1,47 +1,35 @@
 import { describe, expect, it } from "vitest";
 import { best, classify, type Profile } from "./match";
 
-const me: Profile = {
-  id: "me", sign: "Leo", country: "IN", topKey: "khat|navjot ahuja",
-  twinSign: "Libra", twinCountry: "US", twinTopKey: "secrets after six|x",
-  sharedKeys: ["khat|navjot ahuja", "satellite station|y"],
-};
-const twin: Profile = {
-  id: "twin", sign: "Libra", country: "US", topKey: "secrets after six|x",
-  twinSign: "Leo", twinCountry: "IN", twinTopKey: "khat|navjot ahuja",
-  sharedKeys: ["satellite station|y", "khat|navjot ahuja"],
-};
+const p = (o: Partial<Profile>): Profile => ({
+  id: "x", sign: "Leo", age: 22, country: "IN", city: "Delhi",
+  twinSign: "Libra", twinAge: 20, twinCountry: "US", twinCity: "New Braunfels", ...o,
+});
+const me = p({ id: "me" });
+const twin = p({ id: "twin", sign: "Libra", age: 20, country: "US", city: "San Antonio", twinSign: "Leo", twinAge: 22, twinCountry: "IN", twinCity: "Delhi" });
 
 describe("classify", () => {
-  it("detects exact twins", () => {
-    const r = classify(me, twin);
-    expect(r.kind).toBe("exact");
-    expect(r.score).toBe(100);
-    expect(r.sharedKeys).toHaveLength(2);
-    expect(classify(twin, me).kind).toBe("exact");
+  it("is exact when each card describes the other", () => {
+    expect(classify(me, twin)).toEqual({ kind: "exact", score: 100 });
   });
-  it("detects likely twins when one side misdescribes", () => {
-    const r = classify(me, { ...twin, twinSign: "Virgo" });
-    expect(r.kind).toBe("likely");
-    expect(r.score).toBe(95);
+  it("is likely when one card fits exactly", () => {
+    expect(classify(me, { ...twin, twinSign: "Aries" })).toEqual({ kind: "likely", score: 95 });
   });
-  it("scores a decoy with same sign/country but no songs below threshold", () => {
-    const decoy = { ...twin, id: "d", topKey: "a|b", twinTopKey: "c|d", sharedKeys: [], twinSign: "Aries" };
-    const r = classify(me, decoy);
+  it("scores near misses below likely", () => {
+    const r = classify(me, { ...twin, age: 21, twinAge: 30 });
     expect(r.kind).toBe("closest");
-    expect(r.score).toBeLessThan(20);
+    expect(r.score).toBeGreaterThan(50);
+    expect(r.score).toBeLessThan(95);
   });
-  it("scores song overlap without describes", () => {
-    const other = { ...twin, id: "o", sign: "Aries", twinSign: "Aries", twinTopKey: "z|z", topKey: "q|q" };
-    expect(classify(me, other).score).toBe(30);
+  it("needs the same country for the city to count", () => {
+    const a = classify(me, { ...twin, age: 40, twinAge: 40 }).score;
+    const b = classify(me, { ...twin, age: 40, twinAge: 40, city: "New Braunfels" }).score;
+    expect(b).toBeGreaterThan(a);
   });
 });
 
-describe("best", () => {
-  it("picks the highest score and skips self + excluded", () => {
-    const meh = { ...twin, id: "meh", sign: "Aries", twinSign: "Aries", twinTopKey: "z|z", topKey: "q|q" };
-    expect(best(me, [me, meh, twin])?.profile.id).toBe("twin");
-    expect(best(me, [me, meh, twin], new Set(["twin"]))?.profile.id).toBe("meh");
-    expect(best(me, [me])).toBeNull();
-  });
+it("best picks the highest and skips strangers", () => {
+  const stranger = p({ id: "s", sign: "Aries", age: 50, country: "FR", twinSign: "Pisces", twinAge: 60, twinCountry: "JP" });
+  expect(best(me, [stranger, twin, me])?.profile.id).toBe("twin");
+  expect(best(me, [stranger])).toBeNull();
 });

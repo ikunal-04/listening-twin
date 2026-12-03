@@ -1,18 +1,18 @@
-import { getById } from "@/lib/entries";
-import { countryName } from "@/lib/countries";
+import { getById, twinLine } from "@/lib/entries";
 import { ogCard, ogSize } from "@/lib/og";
 
 export const size = ogSize;
 export const contentType = "image/png";
-export const alt = "Looking for my Wrapped listening twin";
+export const alt = "Looking for my Spotify Wrapped Audio Twin";
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const e = await getById((await params).id);
-  if (!e) return ogCard({ kicker: "Listening twin", title: "Find the stranger from your Wrapped", lines: [] });
+  if (!e) return ogCard({ kicker: "Listening Twin", title: "Find the stranger from your Wrapped", lines: [] });
+  const line = twinLine(e);
   return ogCard({
     kicker: "Looking for my Wrapped Audio Twin",
-    title: `A ${e.twinSign} in ${countryName(e.twinCountry)}. Top song: ${e.twinTopLabel}`,
-    lines: e.shared.map((s) => `${s.label}${s.plays ? ` ×${s.plays}` : ""}`),
+    title: line[0].toUpperCase() + line.slice(1),
+    lines: [e.twinListens && `Usually listens: ${e.twinListens}`, e.twinJoined && `Joined Spotify: ${e.twinJoined}`].filter((x): x is string => !!x),
     cache: true,
   });
 }

@@ -3,7 +3,7 @@ import { shouldNotify, type NotifyState } from "./notify";
 import type { MatchResult } from "./match";
 
 const none: NotifyState = { matchId: null, score: 0, at: null };
-const r = (kind: MatchResult["kind"], score: number): MatchResult => ({ kind, score, sharedKeys: [] });
+const r = (kind: MatchResult["kind"], score: number): MatchResult => ({ kind, score });
 const now = new Date("2026-12-03T12:00:00Z");
 const hoursAgo = (h: number) => new Date(now.getTime() - h * 3600_000);
 

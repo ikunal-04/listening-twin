@@ -40,7 +40,7 @@ export async function sendEmail(mail: Email): Promise<boolean> {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-export interface TwinSummary { kind: MatchKind; score: number; who: string; topLabel: string }
+export interface TwinSummary { kind: MatchKind; score: number; who: string }
 
 function layout(title: string, lines: string[], cta: { href: string; label: string }, foot: string): { html: string; text: string } {
   const html = `<!doctype html><html><body style="margin:0;background:#0d0b12;font-family:Helvetica,Arial,sans-serif;color:#fff4e8">
@@ -62,7 +62,7 @@ ${lines.map((l) => `<p style="margin:0 0 12px;font-size:16px;line-height:1.5;col
 const FOOT = "You get this because you asked Listening Twin to email you about your Wrapped Audio Twin. Stop these emails from your private page. Not affiliated with Spotify.";
 
 function describe(t: TwinSummary): string {
-  return `${t.who}. Their top song: ${t.topLabel}.`;
+  return `${t.who[0].toUpperCase()}${t.who.slice(1)}.`;
 }
 
 export function welcomeEmail(to: string, link: string, best: TwinSummary | null): Email {

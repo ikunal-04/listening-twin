@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
-import { getDashboard, type TwinView } from "@/lib/entries";
-import { countryName } from "@/lib/countries";
+import { getDashboard, isLegacy, twinLine, type TwinView } from "@/lib/entries";
 import { CopyButton, DeleteButton, EmailPrefs, RevealButtons } from "@/components/TwinActions";
 
 export const instant = false;
@@ -17,15 +16,13 @@ function TwinCard({ t, secret, request }: { t: TwinView; secret: string; request
         <span className={t.result.kind === "closest" && !request ? "badge badge--quiet" : "badge"}>{request ? "Thinks you are their twin" : BADGE[t.result.kind]}</span>
         <span className="twin__score">{t.result.score}%</span>
       </div>
-      <p className="twin__who">A {t.sign} in {t.region ? `${t.region}, ` : ""}{countryName(t.country)}</p>
-      <p className="twin__meta">Their top song: <b>{t.topLabel}</b></p>
-      {t.sharedLabels.length > 0 && (
-        <ul className="songs">{t.sharedLabels.map((l) => <li key={l}><span>{l}</span><em>both</em></li>)}</ul>
-      )}
+      <p className="twin__who">{t.who[0].toUpperCase() + t.who.slice(1)}</p>
       {t.handle ? (
         <a className="handle" target="_blank" rel="noreferrer" href={t.handle.platform === "instagram" ? `https://instagram.com/${t.handle.handle}` : `https://x.com/${t.handle.handle}`}>
           @{t.handle.handle} on {t.handle.platform === "instagram" ? "Instagram" : "X"}
         </a>
+      ) : !t.canReveal ? (
+        <p className="twin__meta">Handles can be swapped when both of you are 18+ and added one.</p>
       ) : (
         <>
           {t.theyRevealed && !t.iRevealed && <p className="note">They already pressed Reveal. Your turn.</p>}
@@ -50,7 +47,7 @@ export default async function Me({ params, searchParams }: PageProps<"/me/[secre
   const found = twins.find((t) => t.result.kind !== "closest");
   const tweet = found
     ? `I found my Spotify Wrapped Audio Twin. ${found.result.score}% match. Find yours:`
-    : `Looking for my Wrapped Audio Twin: a ${me.twinSign} in ${countryName(me.twinCountry)} whose top song is ${me.twinTopLabel}. Is this you?`;
+    : `Looking for my Spotify Wrapped Audio Twin: ${twinLine(me)}. Is this you?`;
 
   return (
     <div className="app-wrap">
@@ -67,9 +64,14 @@ export default async function Me({ params, searchParams }: PageProps<"/me/[secre
         <h1>Your Audio Twin</h1>
       </div>
 
-      {twins.length === 0 ? (
+      {isLegacy(me) ? (
         <div className="box">
-          <div className="box__head"><h2>No match yet</h2><p>Nobody close has typed in their card so far. Post your card on X: your twin may be one repost away.</p></div>
+          <div className="box__head"><h2>Matching works from screenshots now</h2><p>We rebuilt Listening Twin: add a screenshot of your Audio Twin card and we match you by age, star sign and place. Your old entry can’t match anymore, so make a new one, then delete this one below.</p></div>
+          <div><a className="btn btn--primary" href="/find">Add my screenshot</a></div>
+        </div>
+      ) : twins.length === 0 ? (
+        <div className="box">
+          <div className="box__head"><h2>No match yet</h2><p>Nobody close has added their card so far. Post your card on X: your twin may be one repost away.</p></div>
         </div>
       ) : (
         twins.map((t) => <TwinCard key={t.id} t={t} secret={secret} />)
