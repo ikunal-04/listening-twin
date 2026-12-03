@@ -6,7 +6,7 @@ import { countryName } from "@/lib/countries";
 import { CopyButton, DeleteButton, RevealButtons } from "@/components/TwinActions";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Your listening twin", robots: { index: false } };
+export const metadata: Metadata = { title: "Your Audio Twin", robots: { index: false } };
 
 const BADGE = { exact: "It’s them", likely: "Very likely them", closest: "Closest twin so far" } as const;
 
@@ -49,8 +49,8 @@ export default async function Me({ params, searchParams }: PageProps<"/me/[secre
   const publicUrl = `${origin}/l/${me.id}`;
   const found = twins.find((t) => t.result.kind !== "closest");
   const tweet = found
-    ? `I found my Spotify Wrapped listening twin. ${found.result.score}% match. Find yours:`
-    : `Looking for my Wrapped listening twin: a ${me.twinSign} in ${countryName(me.twinCountry)} whose top song is ${me.twinTopLabel}. Is this you?`;
+    ? `I found my Spotify Wrapped Audio Twin. ${found.result.score}% match. Find yours:`
+    : `Looking for my Wrapped Audio Twin: a ${me.twinSign} in ${countryName(me.twinCountry)} whose top song is ${me.twinTopLabel}. Is this you?`;
 
   return (
     <div className="app-wrap">
@@ -64,7 +64,7 @@ export default async function Me({ params, searchParams }: PageProps<"/me/[secre
 
       <div className="app-head">
         <p className="kicker">Your page</p>
-        <h1>Your listening twin</h1>
+        <h1>Your Audio Twin</h1>
       </div>
 
       {twins.length === 0 ? (

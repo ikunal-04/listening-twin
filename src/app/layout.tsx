@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   icons: { icon: "/favicon.svg" },
 };
 
-const PALETTE = `:root{--p-bg:#0a0d14;--p-surface:#131824;--p-ink:#e9edf3;--p-muted:#8891a1;--p-accent:#5ab9fc;--p-accent-ink:#0a0d14;--p-action:#5ab9fc;--p-action-ink:#0a0d14;--p-inv-bg:#e9edf3;--p-inv-surface:#d7dbe1;--p-inv-ink:#0a0d14;--p-inv-muted:#54575f;--p-inv-accent:#0a0d14;--p-inv-accent-ink:#e9edf3;--p-inv-action:#0a0d14;--p-inv-action-ink:#e9edf3;--font-display:"Epilogue",system-ui,sans-serif;--font-text:"Epilogue",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--display-weight:400;--display-tracking:-0.035em;--display-tracking-xl:-0.045em;--ly-scale:0.97}`;
+const PALETTE = `:root{--p-bg:#0d0b12;--p-surface:#1b1722;--p-ink:#fff4e8;--p-muted:#b8ae9f;--p-accent:#c4f53a;--p-accent-ink:#0d0b12;--p-action:#c4f53a;--p-action-ink:#0d0b12;--p-inv-bg:#08070b;--p-inv-surface:#15121b;--p-inv-ink:#fff4e8;--p-inv-muted:#b8ae9f;--p-inv-accent:#c4f53a;--p-inv-accent-ink:#0d0b12;--p-inv-action:#c4f53a;--p-inv-action-ink:#0d0b12;--n-pink:#ff3d9a;--n-lime:#c4f53a;--n-orange:#ff7a2f;--n-yellow:#ffe23d;--n-cyan:#3ee0ff;--n-blue:#4b6bff;--rainbow:#ff3d9a,#ff7a2f,#ffe23d,#c4f53a,#3ee0ff,#4b6bff,#ff3d9a;--font-display:"Bricolage Grotesque",system-ui,sans-serif;--font-text:"Epilogue",system-ui,sans-serif;--font-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--display-weight:700;--display-tracking:-0.04em;--display-tracking-xl:-0.045em;--ly-scale:0.97}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -20,11 +20,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet" />
         <link rel="stylesheet" href="/assets/system.css" />
         <link rel="stylesheet" href="/assets/motion/motion.css" />
         <style dangerouslySetInnerHTML={{ __html: PALETTE }} />
-        <meta name="theme-color" content="#0a0d14" />
+        <meta name="theme-color" content="#0d0b12" />
       </head>
       <body>
         <header className="nav app-nav">
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </div>
         </header>
-        <main className="app-main" id="top">{children}</main>
+        <main className="app-main" id="top"><div className="topo" aria-hidden="true"></div>{children}</main>
         <footer className="app-footer">
           <div className="wrap">
             <span>© 2026 Listening Twin. Not affiliated with Spotify.</span>

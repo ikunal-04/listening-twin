@@ -1,7 +1,7 @@
 /* App screens (/find, /me, /l, /privacy) on the same system as the home page: public/assets/system.css
    holds tokens, buttons, fields and the nav; this file adds only the app's own layout. */
-.app-main { padding: calc(var(--nav) + var(--s-8)) 0 var(--s-9); min-height: 100svh; }
-.app-wrap { width: min(100% - 2 * var(--gut), 760px); margin-inline: auto; display: grid; gap: var(--s-7); }
+.app-main { position: relative; overflow: hidden; padding: calc(var(--nav) + var(--s-8)) 0 var(--s-9); min-height: 100svh; }
+.app-wrap { position: relative; z-index: 1; width: min(100% - 2 * var(--gut), 760px); margin-inline: auto; display: grid; gap: var(--s-7); }
 .app-head { display: grid; gap: var(--s-4); }
 .app-head h1 { font: var(--display-weight) clamp(36px, 3vw + 20px, 56px)/1.04 var(--font-display); letter-spacing: var(--display-tracking); margin: 0; }
 .app-head p { color: var(--muted); font-size: var(--t-lead); margin: 0; max-width: 56ch; }
@@ -61,3 +61,32 @@
 .app-nav .nav__links { display: none; }
 .app-nav .nav__actions { margin-left: auto; }
 @media (max-width: 639px) { .app-nav .nav__toggle { display: none; } .app-nav .nav__actions { display: flex; } }
+
+/* the Wrapped 2026 look, shared with the home page */
+@property --topo-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes topo-turn { to { --topo-a: 360deg; } }
+@keyframes rainbow-slide { to { background-position: 200% 50%; } }
+.topo { position: absolute; inset: 0 0 auto 0; height: 720px; z-index: 0; pointer-events: none; opacity: .4;
+  background: conic-gradient(from var(--topo-a) at 35% 40%, var(--rainbow));
+  -webkit-mask: url(/assets/img/topo.svg) center / cover no-repeat, linear-gradient(#000 30%, transparent); -webkit-mask-composite: source-in; mask: url(/assets/img/topo.svg) center / cover no-repeat, linear-gradient(#000 30%, transparent); mask-composite: intersect;
+  animation: topo-turn 18s linear infinite; }
+.app-head h1 { font-weight: 800; font-variation-settings: "opsz" 96; }
+.app-head .kicker { color: #0d0b12; background: var(--n-lime); justify-self: start; padding: 4px 12px; border-radius: 99px; }
+.box:nth-of-type(3n+1) { border-top: 4px solid var(--n-pink); }
+.box:nth-of-type(3n+2) { border-top: 4px solid var(--n-orange); }
+.box:nth-of-type(3n+3) { border-top: 4px solid var(--n-cyan); }
+.box__head h2 { font: 700 var(--t-card)/1.25 var(--font-display); letter-spacing: -0.02em; }
+.twin { border: 0; background: linear-gradient(135deg, var(--n-pink), var(--n-orange) 60%, var(--n-yellow)); color: #0d0b12; }
+.twin .twin__meta, .twin .twin__meta b { color: #0d0b12; }
+.twin .songs li { border-top-color: rgb(13 11 18 / .2); }
+.twin .songs em { color: #0d0b12; font-weight: 500; }
+.twin .badge { background: #0d0b12; color: var(--n-lime); }
+.twin .badge--quiet { background: rgb(13 11 18 / .14); color: #0d0b12; }
+.twin .twin__score, .twin .twin__who { font-weight: 800; }
+.twin .note { color: #0d0b12; font-weight: 500; }
+.twin .btn--primary { background: #0d0b12; color: var(--n-lime); }
+.twin .plain-btn { color: rgb(13 11 18 / .75); }
+.twin .handle { background: #0d0b12; color: var(--n-lime); }
+.notice { border-color: var(--n-lime); }
+.mark[data-mark] { color: var(--n-lime); }
+@media (prefers-reduced-motion: reduce) { .topo { animation: none; } }

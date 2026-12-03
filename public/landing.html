@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Listening Twin: a twin finder for Spotify Wrapped listeners</title>
-<meta name="description" content="Wrapped 2026 showed you an anonymous listening twin. Type in what your card says, and when your twin does the same, the two of you match.">
+<title>Listening Twin: an Audio Twin finder for Spotify Wrapped listeners</title>
+<meta name="description" content="Wrapped 2026 showed you an anonymous Audio Twin. Type in what your card says, and when your twin does the same, the two of you match.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Listening Twin: find the stranger from your Wrapped">
 <meta property="og:description" content="Type in your Wrapped twin card. When your twin does too, you match and can swap handles.">
 <meta property="og:image" content="https://listening-twin.vercel.app/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0a0d14">
+<meta name="theme-color" content="#0d0b12">
 <!-- <link rel="canonical" href="https://[the client's domain]/"> : listening-twin.vercel.app until a domain is bought -->
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
@@ -26,17 +26,20 @@
 <link rel="stylesheet" href="assets/icons/icon.css">
 <style>
 :root {
-  --p-bg: #0a0d14; --p-surface: #131824; --p-ink: #e9edf3; --p-muted: #8891a1;
-  --p-accent: #5ab9fc; --p-accent-ink: #0a0d14; --p-action: #5ab9fc; --p-action-ink: #0a0d14;
-  --p-inv-bg: #e9edf3; --p-inv-surface: #d7dbe1; --p-inv-ink: #0a0d14; --p-inv-muted: #54575f;
-  --p-inv-accent: #0a0d14; --p-inv-accent-ink: #e9edf3; --p-inv-action: #0a0d14; --p-inv-action-ink: #e9edf3;
-  --font-display: "Epilogue", system-ui, sans-serif;
+  --p-bg: #0d0b12; --p-surface: #1b1722; --p-ink: #fff4e8; --p-muted: #b8ae9f;
+  --p-accent: #c4f53a; --p-accent-ink: #0d0b12; --p-action: #c4f53a; --p-action-ink: #0d0b12;
+  --p-inv-bg: #08070b; --p-inv-surface: #15121b; --p-inv-ink: #fff4e8; --p-inv-muted: #b8ae9f;
+  --p-inv-accent: #c4f53a; --p-inv-accent-ink: #0d0b12; --p-inv-action: #c4f53a; --p-inv-action-ink: #0d0b12;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
   --font-text: "Epilogue", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 400;
-  --display-tracking: -0.035em;
-  --display-tracking-xl: -0.045em;
+  --display-weight: 700;
+  --display-tracking: -0.04em;
+  --display-tracking-xl: -0.05em;
   --ly-scale: 0.97;
+  /* the Wrapped 2026 neon set */
+  --n-pink: #ff3d9a; --n-lime: #c4f53a; --n-orange: #ff7a2f; --n-yellow: #ffe23d; --n-cyan: #3ee0ff; --n-blue: #4b6bff; --n-red: #ff4b3e;
+  --rainbow: #ff3d9a, #ff7a2f, #ffe23d, #c4f53a, #3ee0ff, #4b6bff, #ff3d9a;
 }
 </style>
 <link rel="stylesheet" href="assets/ui/base.css">
@@ -50,16 +53,16 @@
 <style>
 /* inside the hero collage: the pieces are Listening Twin's own cards, sized in % of the collage, text in container units */
 .ly-collage { container-type: inline-size; }
-.ly-collage .ly-piece { box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 24px 48px -20px rgb(0 0 0 / .7); border: 1px solid rgb(233 237 243 / .08); }
-.ly-collage .pc { background: #131824; color: #e9edf3; padding: 3.4cqw 3.8cqw; display: grid; gap: 1.6cqw; align-content: start; font: 400 max(13px, 2.1cqw)/1.35 var(--font-text); }
-.pc .lbl { color: #8891a1; font-size: max(13px, 1.8cqw); }
+.ly-collage .ly-piece { box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 24px 48px -20px rgb(0 0 0 / .7); border: 1px solid rgb(255 244 232 / .08); }
+.ly-collage .pc { background: #1b1722; color: #fff4e8; padding: 3.4cqw 3.8cqw; display: grid; gap: 1.6cqw; align-content: start; font: 400 max(13px, 2.1cqw)/1.35 var(--font-text); }
+.pc .lbl { color: #b8ae9f; font-size: max(13px, 1.8cqw); }
 .pc .big { font: 400 4.6cqw/1.05 var(--font-display); letter-spacing: -0.03em; }
-.pc .row { display: flex; justify-content: space-between; gap: 2cqw; padding-top: 1.4cqw; border-top: 1px solid rgb(233 237 243 / .1); }
-.pc .row em { font-style: normal; color: #5ab9fc; font-family: var(--font-mono); }
-.pc .badge { justify-self: start; background: #5ab9fc; color: #0a0d14; border-radius: 99px; padding: .6cqw 2cqw; font-weight: 500; font-size: max(13px, 1.8cqw); }
+.pc .row { display: flex; justify-content: space-between; gap: 2cqw; padding-top: 1.4cqw; border-top: 1px solid rgb(255 244 232 / .1); }
+.pc .row em { font-style: normal; color: var(--n-lime); font-family: var(--font-mono); }
+.pc .badge { justify-self: start; background: var(--n-lime); color: #0d0b12; border-radius: 99px; padding: .6cqw 2cqw; font-weight: 500; font-size: max(13px, 1.8cqw); }
 .pc .score { font: 400 min(6cqw, 36px)/1 var(--font-display); letter-spacing: -0.04em; }
-.pc .btnish { justify-self: start; background: #5ab9fc; color: #0a0d14; border-radius: 99px; padding: 1.2cqw 3cqw; font-weight: 500; }
-.pc .handle { font: 400 4cqw/1.1 var(--font-display); color: #5ab9fc; }
+.pc .btnish { justify-self: start; background: var(--n-lime); color: #0d0b12; border-radius: 99px; padding: 1.2cqw 3cqw; font-weight: 500; }
+.pc .handle { font: 400 4cqw/1.1 var(--font-display); color: var(--n-lime); }
 
 /* the app frame (sections-library.md, app-frame) */
 .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
@@ -84,36 +87,36 @@
 /* the open match inside the app frame */
 .tw { padding: 28px 32px; display: grid; gap: 18px; align-content: start; color: var(--u-ink); font-size: 15px; }
 .tw__top { display: flex; align-items: center; justify-content: space-between; }
-.tw__badge { background: #5ab9fc; color: #0a0d14; border-radius: 99px; padding: 4px 12px; font-size: 13px; font-weight: 500; }
+.tw__badge { background: var(--n-lime); color: #0d0b12; border-radius: 99px; padding: 4px 12px; font-size: 13px; font-weight: 500; }
 .tw__score { font: 400 36px/1 var(--font-display); letter-spacing: -0.04em; }
 .tw__who { font: 400 28px/1.15 var(--font-display); letter-spacing: -0.03em; margin: 0; }
 .tw__meta { color: var(--u-muted); margin: 0; }
 .tw__list { list-style: none; margin: 0; padding: 0; display: grid; }
 .tw__list li { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--u-line); }
-.tw__list em { font-style: normal; color: #5ab9fc; font-family: var(--font-mono); font-size: 13px; }
+.tw__list em { font-style: normal; color: var(--n-lime); font-family: var(--font-mono); font-size: 13px; }
 .tw__actions { display: flex; gap: 12px; align-items: center; }
-.tw__btn { background: #5ab9fc; color: #0a0d14; border-radius: 99px; padding: 10px 18px; font-weight: 500; }
+.tw__btn { background: var(--n-lime); color: #0d0b12; border-radius: 99px; padding: 10px 18px; font-weight: 500; }
 .tw__ghost { color: var(--u-muted); }
 .tw__note { color: var(--u-muted); font-size: 13px; margin: 0; }
 
 /* the drawn windows inside the pinned chapters */
-#how { --ground-bg: #131824; }
-#how .mo-pc__visuals.frame, .mo-pc__visual--lit { background: #131824; }
-.mini { width: min(440px, 100%); background: #0a0d14; border: 1px solid rgb(233 237 243 / .1); border-radius: 16px; padding: 24px; display: grid; gap: 14px; color: #e9edf3; font-size: 15px; box-shadow: 0 24px 48px -24px rgb(0 0 0 / .8); }
-.mini__label { color: #8891a1; font-size: 13px; margin: 0; }
-.mini__field { display: flex; justify-content: space-between; border: 1px solid rgb(233 237 243 / .14); border-radius: 10px; padding: 10px 14px; }
-.mini__field span:last-child:not(:only-child) { color: #8891a1; }
-.mini__field--on { border-color: #5ab9fc; }
+#how { --ground-bg: #1b1722; }
+#how .mo-pc__visuals.frame, .mo-pc__visual--lit { background: #1b1722; }
+.mini { width: min(440px, 100%); background: #0d0b12; border: 1px solid rgb(255 244 232 / .1); border-radius: 16px; padding: 24px; display: grid; gap: 14px; color: #fff4e8; font-size: 15px; box-shadow: 0 24px 48px -24px rgb(0 0 0 / .8); }
+.mini__label { color: #b8ae9f; font-size: 13px; margin: 0; }
+.mini__field { display: flex; justify-content: space-between; border: 1px solid rgb(255 244 232 / .14); border-radius: 10px; padding: 10px 14px; }
+.mini__field span:last-child:not(:only-child) { color: #b8ae9f; }
+.mini__field--on { border-color: var(--n-lime); }
 .mini__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.mini__card { border: 1px solid rgb(233 237 243 / .14); border-radius: 12px; padding: 14px; display: grid; gap: 6px; font-size: 14px; }
+.mini__card { border: 1px solid rgb(255 244 232 / .14); border-radius: 12px; padding: 14px; display: grid; gap: 6px; font-size: 14px; }
 .mini__card b { font-weight: 500; }
-.mini__card .hit { color: #5ab9fc; }
-.mini__ok { color: #5ab9fc; font-weight: 500; }
-.mini__btn { background: #5ab9fc; color: #0a0d14; border-radius: 99px; padding: 10px 18px; font-weight: 500; text-align: center; }
-.mini__handle { font: 400 26px/1.1 var(--font-display); letter-spacing: -0.02em; color: #5ab9fc; }
+.mini__card .hit { color: var(--n-lime); }
+.mini__ok { color: var(--n-lime); font-weight: 500; }
+.mini__btn { background: var(--n-lime); color: #0d0b12; border-radius: 99px; padding: 10px 18px; font-weight: 500; text-align: center; }
+.mini__handle { font: 400 26px/1.1 var(--font-display); letter-spacing: -0.02em; color: var(--n-lime); }
 
 /* the share card split */
-.share__card { border-radius: var(--r-lg); overflow: hidden; border: 1px solid rgb(233 237 243 / .1); }
+.share__card { border-radius: var(--r-lg); overflow: hidden; border: 1px solid rgb(255 244 232 / .1); }
 .share__card img { display: block; width: 100%; height: auto; }
 .share__list { list-style: none; margin: var(--s-6) 0 0; padding: 0; display: grid; }
 .share__list li { padding: var(--s-4) 0; border-top: 1px solid var(--line); }
@@ -143,6 +146,65 @@
 .hero--triptych .hero__cta .btn { height: var(--btn-h); font-size: var(--t-body); }
 .faq__photo { margin-top: var(--s-6); border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 4 / 3; }
 .faq__photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ============ the Wrapped 2026 look: neon on a warm black, rainbow contour lines, coloured cards ============ */
+@property --topo-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes topo-turn { to { --topo-a: 360deg; } }
+@keyframes rainbow-slide { to { background-position: 200% 50%; } }
+@keyframes sticker-spin { to { transform: rotate(360deg); } }
+/* rainbow contour lines: a turning rainbow seen through the topographic lines */
+.topo { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .42;
+  background: conic-gradient(from var(--topo-a) at 35% 40%, var(--rainbow));
+  -webkit-mask: url(assets/img/topo.svg) center / cover no-repeat; mask: url(assets/img/topo.svg) center / cover no-repeat;
+  animation: topo-turn 18s linear infinite; }
+.hero, #share, #contact { position: relative; overflow: hidden; }
+/* warm grain over the whole page, the 2000s print feel */
+body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+/* rainbow words */
+.rainbow-text { background: linear-gradient(90deg, var(--rainbow)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: rainbow-slide 6s linear infinite; }
+h1, h2 { font-variation-settings: "opsz" 96; }
+.hero--triptych h1 { font-weight: 800; }
+/* the sticker in the hero */
+.sticker { width: 112px; height: 112px; margin-top: var(--s-6); animation: sticker-spin 14s linear infinite; }
+.sticker text { font: 700 11.5px var(--font-text); letter-spacing: .14em; fill: var(--n-yellow); text-transform: uppercase; }
+@media (max-width: 1023px) { .sticker { display: none; } }
+/* the collage cards in neon, like Wrapped's own story cards */
+.ly-collage .pc--pink { background: var(--n-pink); }
+.ly-collage .pc--lime { background: var(--n-lime); }
+.ly-collage .pc--orange { background: var(--n-orange); }
+.ly-collage .pc--cyan { background: var(--n-cyan); }
+.ly-collage .pc:is(.pc--pink, .pc--lime, .pc--orange, .pc--cyan) { color: #0d0b12; border-color: transparent; }
+.pc:is(.pc--pink, .pc--lime, .pc--orange, .pc--cyan) :is(.lbl, .row em) { color: rgb(13 11 18 / .72); }
+.pc:is(.pc--pink, .pc--lime, .pc--orange, .pc--cyan) .row { border-top-color: rgb(13 11 18 / .18); }
+.pc:is(.pc--pink, .pc--lime, .pc--orange, .pc--cyan) .badge { background: #0d0b12; color: var(--n-lime); }
+.pc:is(.pc--pink, .pc--lime, .pc--orange, .pc--cyan) .handle { color: #0d0b12; }
+.pc .score, .pc .big, .pc .handle { font-weight: 800; }
+/* the app frame: a colour per status */
+.ui-win__st.is-you { color: var(--n-pink); } .ui-win__st.is-done { color: var(--n-lime); }
+.tw__badge { background: var(--n-pink); color: #0d0b12; }
+.tw__score { font-weight: 800; background: linear-gradient(90deg, var(--n-pink), var(--n-orange)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tw__who { font-weight: 700; }
+/* how it works on hot pink, the windows on a lime frame */
+#how { --bg: var(--n-pink); --ink: #0d0b12; --muted: rgb(13 11 18 / .7); --line: rgb(13 11 18 / .22); --accent: #0d0b12; background: var(--n-pink); color: #0d0b12; }
+#how .mo-pc__visuals.frame, #how .mo-pc__visual--lit { background: var(--n-lime); }
+#how .mini { box-shadow: 0 30px 60px -28px rgb(13 11 18 / .9); }
+/* the share section on lime */
+#share { --bg: var(--n-lime); --ink: #0d0b12; --muted: rgb(13 11 18 / .7); --line: rgb(13 11 18 / .2); background: var(--n-lime); color: #0d0b12; }
+#share .topo { opacity: .14; background: #0d0b12; animation: none; }
+#share .share__card { border: 0; box-shadow: 0 30px 60px -30px rgb(13 11 18 / .8); }
+/* questions: each one in its own neon */
+#faq .faq__item:nth-child(6n+1) h3 { color: var(--n-pink); }
+#faq .faq__item:nth-child(6n+2) h3 { color: var(--n-orange); }
+#faq .faq__item:nth-child(6n+3) h3 { color: var(--n-yellow); }
+#faq .faq__item:nth-child(6n+4) h3 { color: var(--n-lime); }
+#faq .faq__item:nth-child(6n+5) h3 { color: var(--n-cyan); }
+#faq .faq__item:nth-child(6n+6) h3 { color: var(--n-pink); }
+/* the close: the name in a moving rainbow */
+#contact .close__word { font-weight: 800; background: linear-gradient(90deg, var(--rainbow)); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: rainbow-slide 8s linear infinite; padding-bottom: .06em; }
+#contact .topo { opacity: .22; }
+.mark[data-mark] { color: var(--n-lime); }
+@media (prefers-reduced-motion: reduce) { .topo, .rainbow-text, #contact .close__word, .sticker { animation: none; } }
 </style>
 </head>
 <body>
@@ -193,42 +255,44 @@
 
 <main id="top">
   <section class="hero hero--triptych" data-enter aria-labelledby="hero-h">
+    <div class="topo" aria-hidden="true"></div>
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="span-3">
-        <h1 id="hero-h">Twin finder for Wrapped 2026</h1>
-        <p class="hero__lead">Type in what your Wrapped twin card says. When your twin types in theirs, the two cards match. Free, about one minute.</p>
+        <h1 id="hero-h">Audio Twin finder for <span class="rainbow-text">Wrapped 2026</span></h1>
+        <p class="hero__lead">Wrapped gave you an anonymous Audio Twin. Type in what the card says. When your twin types in theirs, you two match. Free, about one minute.</p>
+        <svg class="sticker" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0"/></defs><circle cx="60" cy="60" r="58" fill="#ff3d9a"/><text><textPath href="#ring">find your twin · wrapped 2026 · find your twin ·</textPath></text><circle cx="60" cy="60" r="22" fill="#0d0b12"/><circle cx="60" cy="60" r="5" fill="#c4f53a"/></svg>
       </div>
       <div class="ly-collage span-6 start-4" role="img" aria-label="Listening Twin's cards: a Wrapped twin description, an exact match at 100 percent with three shared songs, and a revealed handle">
         <div class="ly-collage__set is-on">
           <div class="ly-piece" style="left: 40%; top: 36%; width: 56%; height: 60%"><img src="assets/img/photo-f119668545-500.jpg" srcset="assets/img/photo-f119668545-500.jpg 500w, assets/img/photo-f119668545-960.jpg 960w" sizes="(max-width: 639px) 342px, 360px" width="500" height="333" alt="" style="object-position: 50% 35%" fetchpriority="high"></div>
-          <div class="ly-piece pc" style="left: 4%; top: 6%; width: 50%">
-            <span class="lbl">Your Wrapped twin</span>
+          <div class="ly-piece pc pc--lime" style="left: 4%; top: 6%; width: 50%">
+            <span class="lbl">Your Audio Twin</span>
             <span class="big">A Libra in the United States</span>
             <div class="row"><span>Their top song</span><span>Espresso</span></div>
             <div class="row"><span>Khat, Navjot Ahuja</span><em>+58</em></div>
             <div class="row"><span>Kesariya, Arijit Singh</span><em>both</em></div>
           </div>
-          <div class="ly-piece pc" style="left: 4%; top: 64%; width: 32%">
+          <div class="ly-piece pc pc--pink" style="left: 4%; top: 64%; width: 32%">
             <span class="badge">It’s them</span>
             <span class="score">100%</span>
           </div>
         </div>
         <div class="ly-collage__set" aria-hidden="true">
           <div class="ly-piece" style="left: 4%; top: 6%; width: 58%; height: 54%"><img src="assets/img/photo-f195360296-500.jpg" srcset="assets/img/photo-f195360296-500.jpg 500w, assets/img/photo-f195360296-960.jpg 960w" sizes="(max-width: 639px) 342px, 360px" width="500" height="333" alt="" style="object-position: 50% 30%"></div>
-          <div class="ly-piece pc" style="left: 52%; top: 44%; width: 44%">
+          <div class="ly-piece pc pc--orange" style="left: 52%; top: 44%; width: 44%">
             <span class="lbl">Both of you pressed reveal</span>
             <span class="handle">@maya.listens</span>
             <span class="lbl">on X</span>
           </div>
-          <div class="ly-piece pc" style="left: 4%; top: 66%; width: 44%">
+          <div class="ly-piece pc pc--cyan" style="left: 4%; top: 66%; width: 44%">
             <span class="lbl">Songs you both play</span>
             <div class="row"><span>Die With A Smile</span><em>+21</em></div>
           </div>
         </div>
         <div class="ly-collage__set" aria-hidden="true">
-          <div class="ly-piece" style="left: 4%; top: 6%; width: 64%; height: 36%"><img src="assets/img/share-card-600.png" width="600" height="315" alt=""></div>
+          <div class="ly-piece" style="left: 4%; top: 6%; width: 64%; height: 29.5%"><img src="assets/img/share-card-600.png" width="600" height="315" alt=""></div>
           <div class="ly-piece" style="left: 40%; top: 48%; width: 56%; height: 48%"><img src="assets/img/photo-f109078949-500.jpg" srcset="assets/img/photo-f109078949-500.jpg 500w, assets/img/photo-f109078949-960.jpg 960w" sizes="(max-width: 639px) 342px, 360px" width="500" height="282" alt="" style="object-position: 50% 30%"></div>
-          <div class="ly-piece pc" style="left: 4%; top: 50%; width: 32%">
+          <div class="ly-piece pc pc--pink" style="left: 4%; top: 50%; width: 32%">
             <span class="lbl">Closest twin so far</span>
             <span class="score">78%</span>
             <span class="lbl">3 shared songs</span>
@@ -314,7 +378,7 @@
             <p>Your star sign, country and number one song. Then what Wrapped says about your twin: their sign, country, top song and the songs you share.</p>
             <figure class="mo-pc__visual mo-pc__visual--lit" role="img" aria-label="The Listening Twin form with a twin's sign, country and top song filled in">
               <div class="mini">
-                <p class="mini__label">Your twin, from your Wrapped card</p>
+                <p class="mini__label">Your Audio Twin, from your Wrapped card</p>
                 <div class="mini__pair"><div class="mini__field"><span>Libra</span></div><div class="mini__field"><span>United States</span></div></div>
                 <div class="mini__field mini__field--on"><span>Espresso, Sabrina Carpenter</span><span>top song</span></div>
                 <div class="mini__field"><span>Khat, Navjot Ahuja</span><span>× 58</span></div>
@@ -353,6 +417,7 @@
   </section>
 
   <section class="section" id="share" aria-labelledby="share-h">
+    <div class="topo" aria-hidden="true"></div>
     <div class="wrap grid grid--top">
       <div class="span-6">
         <div class="section-head">
@@ -393,6 +458,7 @@
 </main>
 
 <footer class="footer closing footer--dark ground-inverse g2m" id="contact" aria-labelledby="close-h">
+  <div class="topo" aria-hidden="true"></div>
   <div class="wrap">
     <div class="closing__cta close--word">
       <div class="section-head--split">

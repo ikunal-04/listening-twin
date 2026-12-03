@@ -38,7 +38,7 @@ export function EntryForm({ countries }: { countries: Country[] }) {
 
       <div className="box">
         <div className="box__head">
-          <h2>Your twin, from the Wrapped card</h2>
+          <h2>Your Audio Twin, from the Wrapped card</h2>
           <p>Copy it exactly as Wrapped shows it.</p>
         </div>
         <div className="grid2">

@@ -8,7 +8,7 @@ export const instant = false;
 export async function generateMetadata({ params }: PageProps<"/l/[id]">): Promise<Metadata> {
   const e = await getById((await params).id);
   if (!e) return {};
-  const title = `Looking for my Wrapped twin: a ${e.twinSign} in ${countryName(e.twinCountry)}`;
+  const title = `Looking for my Wrapped Audio Twin: a ${e.twinSign} in ${countryName(e.twinCountry)}`;
   return { title, description: `Their top song is ${e.twinTopLabel}. Is this you?`, twitter: { card: "summary_large_image" } };
 }
 
@@ -18,7 +18,7 @@ export default async function Looking({ params }: PageProps<"/l/[id]">) {
   return (
     <div className="app-wrap">
       <div className="app-head">
-        <p className="kicker">Looking for my Wrapped twin</p>
+        <p className="kicker">Looking for my Wrapped Audio Twin</p>
         <h1>A {e.twinSign} in {e.twinRegion ? `${e.twinRegion}, ` : ""}{countryName(e.twinCountry)}</h1>
         <p>Someone’s Wrapped 2026 matched them with this listener. If it describes you, type in your own card and see if the two match.</p>
       </div>
