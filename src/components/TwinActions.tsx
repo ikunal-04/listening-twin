@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { blockAction, deleteAction, revealAction } from "@/app/actions";
+import { blockAction, deleteAction, emailAction, revealAction } from "@/app/actions";
 
 export function RevealButtons({ secret, targetId, iRevealed, canReveal }: { secret: string; targetId: string; iRevealed: boolean; canReveal: boolean }) {
   const [pending, start] = useTransition();
@@ -38,5 +38,29 @@ export function DeleteButton({ secret }: { secret: string }) {
     <button type="button" className="plain-btn" disabled={pending} onClick={() => confirm("Delete your entry? This cannot be undone.") && start(() => deleteAction(secret))}>
       Delete my entry
     </button>
+  );
+}
+
+export function EmailPrefs({ secret, email }: { secret: string; email: string | null }) {
+  const [pending, start] = useTransition();
+  const [err, setErr] = useState<string | null>(null);
+  const [value, setValue] = useState("");
+  if (email) {
+    return (
+      <div className="btn-row" style={{ alignItems: "center" }}>
+        <p className="hint" style={{ flex: "1 1 240px" }}>We email <b>{email}</b> when your twin or a closer match shows up.</p>
+        <button type="button" className="plain-btn" disabled={pending} onClick={() => start(async () => setErr(await emailAction(secret, null)))}>Stop emails</button>
+      </div>
+    );
+  }
+  return (
+    <form className="email-form" onSubmit={(e) => { e.preventDefault(); start(async () => setErr(await emailAction(secret, value))); }}>
+      <div className="field" style={{ flex: "1 1 260px" }}>
+        <label htmlFor="notify-email">Email me when my twin shows up</label>
+        <input id="notify-email" type="email" autoComplete="email" inputMode="email" required value={value} onChange={(e) => setValue(e.target.value)} />
+      </div>
+      <button className="btn btn--secondary" disabled={pending}>Turn on emails</button>
+      {err && <p className="hint" role="alert" style={{ flexBasis: "100%" }}>{err}</p>}
+    </form>
   );
 }

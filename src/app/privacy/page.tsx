@@ -6,6 +6,7 @@ export default function Privacy() {
       <div className="app-head"><p className="kicker">Privacy</p><h1>What we keep, and who sees it</h1></div>
       <div className="prose">
         <p>We store only what you type: your star sign, country, optional city, your top song, what your Wrapped card says about your twin and, if you are 18 or older, one social handle.</p>
+        <p>If you give us an email address, we use it only to send your private link and to tell you when your twin, a closer twin, or a Reveal happens. It is never shown to anyone, and you can stop the emails from your private page.</p>
         <p><strong>Your handle is never shown to anyone</strong> unless you and your match both press Reveal.</p>
         <p>There are no public profiles and no way to search or browse people. Share links show only what your Wrapped says about your twin.</p>
         <p>There is no login. Your private link is your key: anyone with it can manage your entry, so do not post it.</p>

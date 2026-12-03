@@ -1,8 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
-import { block, createEntry, deleteEntry, reveal } from "@/lib/entries";
+import { block, createEntry, deleteEntry, notifyAfterCreate, notifyReveal, reveal, setEmail } from "@/lib/entries";
 import { songKey } from "@/lib/normalize";
 import { SIGNS } from "@/lib/match";
 import { COUNTRY_CODES } from "@/lib/countries";
@@ -27,6 +28,11 @@ function json<T>(v: FormDataEntryValue | null): T | undefined {
   } catch {
     return undefined;
   }
+}
+
+function parseEmail(v: string): string | null {
+  const e = v.trim().slice(0, 200);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e) ? e : null;
 }
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -65,16 +71,22 @@ export async function submitEntry(_: FormState, f: FormData): Promise<FormState>
     handlePlatform = str(f, "handlePlatform") === "instagram" ? "instagram" : "twitter";
   }
 
-  const secret = await createEntry({
+  const emailRaw = str(f, "email").toLowerCase();
+  const email = emailRaw ? parseEmail(emailRaw) : null;
+  if (emailRaw && !email) return { error: "Write an email address with an @, like name@example.com." };
+
+  const { id, secret } = await createEntry({
     sign, country, region: region(f, "region"), top,
     twinSign, twinCountry, twinRegion: region(f, "twinRegion"), twinTop,
-    shared, isAdult, handle, handlePlatform,
+    shared, isAdult, handle, handlePlatform, email,
   });
+  after(() => notifyAfterCreate(id).catch((e) => console.error("[notify]", e)));
   redirect(`/me/${secret}?new=1`);
 }
 
 export async function revealAction(secret: string, targetId: string) {
   const err = await reveal(secret, targetId);
+  if (!err) after(() => notifyReveal(secret, targetId).catch((e) => console.error("[notify]", e)));
   revalidatePath(`/me/${secret}`);
   return err;
 }
@@ -87,4 +99,12 @@ export async function blockAction(secret: string, targetId: string) {
 export async function deleteAction(secret: string) {
   await deleteEntry(secret);
   redirect("/");
+}
+
+export async function emailAction(secret: string, raw: string | null): Promise<string | null> {
+  const email = raw ? parseEmail(raw.toLowerCase()) : null;
+  if (raw && !email) return "Write an email address with an @, like name@example.com.";
+  await setEmail(secret, email);
+  revalidatePath(`/me/${secret}`);
+  return null;
 }

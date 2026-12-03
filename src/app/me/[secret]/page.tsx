@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { getDashboard, type TwinView } from "@/lib/entries";
 import { countryName } from "@/lib/countries";
-import { CopyButton, DeleteButton, RevealButtons } from "@/components/TwinActions";
+import { CopyButton, DeleteButton, EmailPrefs, RevealButtons } from "@/components/TwinActions";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Your Audio Twin", robots: { index: false } };
@@ -91,6 +91,11 @@ export default async function Me({ params, searchParams }: PageProps<"/me/[secre
           <a className="btn btn--primary" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?${new URLSearchParams({ text: tweet, url: found ? origin : publicUrl })}`}>Post on X</a>
           <CopyButton text={publicUrl} label="Copy share link" />
         </div>
+      </div>
+
+      <div className="box">
+        <div className="box__head"><h2>Emails about your twin</h2><p>One email when your twin signs up, or when a clearly closer twin does.</p></div>
+        <EmailPrefs secret={secret} email={me.email} />
       </div>
 
       <div className="row-end">

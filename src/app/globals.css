@@ -90,3 +90,5 @@
 .notice { border-color: var(--n-lime); }
 .mark[data-mark] { color: var(--n-lime); }
 @media (prefers-reduced-motion: reduce) { .topo { animation: none; } }
+.email-form { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: flex-end; }
+.hint b { color: var(--ink); font-weight: 500; }

@@ -1,4 +1,4 @@
-import { boolean, index, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 export type SharedSong = { key: string; label: string; plays: number | null };
 
@@ -22,6 +22,11 @@ export const entries = pgTable(
     handlePlatform: text("handle_platform"),
     handle: text("handle"),
     isAdult: boolean("is_adult").notNull(),
+    // notifications: optional email, and what we last told this person about
+    email: text("email"),
+    notifiedMatchId: text("notified_match_id"),
+    notifiedScore: integer("notified_score").default(0).notNull(),
+    notifiedAt: timestamp("notified_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (t) => [

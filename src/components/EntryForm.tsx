@@ -106,6 +106,11 @@ export function EntryForm({ countries }: { countries: Country[] }) {
         ) : (
           <p className="hint">Under 18, you still get your match and score. Swapping handles is for 18 and over.</p>
         )}
+        <div className="field">
+          <label htmlFor="email">Email me when my twin shows up</label>
+          <input id="email" name="email" type="email" autoComplete="email" inputMode="email" placeholder="Optional" />
+          <p className="hint">We also send your private link, so you never lose your page. Nothing else, and never shown to anyone.</p>
+        </div>
         <label className="check hint"><input type="checkbox" name="consent" required />Use my answers to match me. Nothing is public, and I can delete it any time.</label>
       </div>
 

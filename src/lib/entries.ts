@@ -4,6 +4,9 @@ import { customAlphabet } from "nanoid";
 import { db } from "@/db";
 import { blocks, entries, reveals, type SharedSong } from "@/db/schema";
 import { best, classify, MIN_SCORE, type MatchResult, type Profile } from "./match";
+import { shouldNotify } from "./notify";
+import { matchEmail, revealEmail, sendEmail, siteUrl, welcomeEmail, type TwinSummary } from "./email";
+import { countryName } from "./countries";
 
 type Entry = typeof entries.$inferSelect;
 const id = customAlphabet("abcdefghijkmnpqrstuvwxyz23456789", 10);
@@ -22,6 +25,7 @@ export interface NewEntry {
   isAdult: boolean;
   handlePlatform: "twitter" | "instagram" | null;
   handle: string | null;
+  email: string | null;
 }
 
 const toProfile = (e: Entry): Profile => ({
@@ -35,11 +39,12 @@ const toProfile = (e: Entry): Profile => ({
   sharedKeys: e.shared.map((s) => s.key),
 });
 
-export async function createEntry(input: NewEntry): Promise<string> {
+export async function createEntry(input: NewEntry): Promise<{ id: string; secret: string }> {
   const s = secret();
+  const newId = id();
   const songKeys = [...new Set([input.top.key, input.twinTop.key, ...input.shared.map((x) => x.key)])];
   await db.insert(entries).values({
-    id: id(),
+    id: newId,
     secret: s,
     sign: input.sign,
     country: input.country,
@@ -56,8 +61,9 @@ export async function createEntry(input: NewEntry): Promise<string> {
     isAdult: input.isAdult,
     handlePlatform: input.isAdult ? input.handlePlatform : null,
     handle: input.isAdult ? input.handle : null,
+    email: input.email,
   });
-  return s;
+  return { id: newId, secret: s };
 }
 
 export const getBySecret = async (s: string) =>
@@ -192,4 +198,61 @@ export async function block(s: string, targetId: string) {
 
 export async function deleteEntry(s: string) {
   await db.delete(entries).where(eq(entries.secret, s));
+}
+
+// ---------------------------------------------------------------- notifications
+
+const pageLink = (e: Entry) => `${siteUrl()}/me/${e.secret}`;
+const summary = (other: Entry, r: MatchResult): TwinSummary => ({
+  kind: r.kind,
+  score: r.score,
+  who: `A ${other.sign} in ${other.region ? `${other.region}, ` : ""}${countryName(other.country)}`,
+  topLabel: other.topLabel,
+});
+
+async function markNotified(e: Entry, matchId: string, score: number) {
+  await db.update(entries).set({ notifiedMatchId: matchId, notifiedScore: score, notifiedAt: new Date() }).where(eq(entries.id, e.id));
+}
+
+/**
+ * After a new entry: email its owner their private link (and their best twin so far), then tell
+ * everyone the new entry is an exact, likely or clearly closer twin for. At most 50 emails a signup.
+ */
+export async function notifyAfterCreate(entryId: string) {
+  const me = await getById(entryId);
+  if (!me) return;
+  const [cands, blocked] = await Promise.all([candidates(me), blockedIds(me.id)]);
+  const open = cands.filter((c) => !blocked.has(c.id));
+
+  if (me.email) {
+    const b = best(toProfile(me), open.map(toProfile));
+    const other = b && open.find((c) => c.id === b.profile.id);
+    await sendEmail(welcomeEmail(me.email, pageLink(me), other ? summary(other, b.result) : null));
+    if (other) await markNotified(me, other.id, b.result.score);
+  }
+
+  const now = new Date();
+  const toTell = open
+    .filter((c) => c.email)
+    .map((c) => ({ c, r: classify(toProfile(c), toProfile(me)) }))
+    .filter(({ c, r }) => r.score >= MIN_SCORE && shouldNotify({ matchId: c.notifiedMatchId, score: c.notifiedScore, at: c.notifiedAt }, me.id, r, now))
+    .sort((a, b) => b.r.score - a.r.score)
+    .slice(0, 50);
+  for (const { c, r } of toTell) {
+    if (await sendEmail(matchEmail(c.email!, pageLink(c), summary(me, r)))) await markNotified(c, me.id, r.score);
+  }
+}
+
+/** After `fromSecret` pressed Reveal on `toId`: tell the other side (and both, once it is mutual). */
+export async function notifyReveal(fromSecret: string, toId: string) {
+  const me = await getBySecret(fromSecret);
+  const other = await getById(toId);
+  if (!me || !other) return;
+  const back = (await db.select().from(reveals).where(and(eq(reveals.fromId, other.id), eq(reveals.toId, me.id)))).length > 0;
+  if (other.email) await sendEmail(revealEmail(other.email, pageLink(other), back));
+  if (back && me.email) await sendEmail(revealEmail(me.email, pageLink(me), true));
+}
+
+export async function setEmail(s: string, email: string | null) {
+  await db.update(entries).set({ email }).where(eq(entries.secret, s));
 }

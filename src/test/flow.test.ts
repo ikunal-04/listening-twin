@@ -15,17 +15,17 @@ const base = (o: Partial<NewEntry>): NewEntry => ({
   sign: "Leo", country: "IN", region: null, top: KHAT,
   twinSign: "Libra", twinCountry: "US", twinRegion: null, twinTop: SIX,
   shared: [{ ...KHAT, plays: 58 }, { ...SAT, plays: null }],
-  isAdult: true, handlePlatform: "twitter", handle: "me_handle", ...o,
+  isAdult: true, handlePlatform: "twitter", handle: "me_handle", email: null, ...o,
 });
 
 run("full flow", () => {
   const secrets: string[] = [];
   let a = "", b = "", kid = "", decoy = "";
   beforeAll(async () => {
-    a = await createEntry(base({}));
-    b = await createEntry(base({ sign: "Libra", country: "US", top: SIX, twinSign: "Leo", twinCountry: "IN", twinTop: KHAT, handle: "twin_handle" }));
-    kid = await createEntry(base({ sign: "Libra", country: "US", top: SIX, twinSign: "Leo", twinCountry: "IN", twinTop: KHAT, isAdult: false, handle: null, handlePlatform: null }));
-    decoy = await createEntry(base({ sign: "Libra", country: "US", top: song("x", "y"), twinSign: "Aries", twinTop: song("z", "w"), shared: [{ ...song("q", "r"), plays: null }] }));
+    a = (await createEntry(base({}))).secret;
+    b = (await createEntry(base({ sign: "Libra", country: "US", top: SIX, twinSign: "Leo", twinCountry: "IN", twinTop: KHAT, handle: "twin_handle" }))).secret;
+    kid = (await createEntry(base({ sign: "Libra", country: "US", top: SIX, twinSign: "Leo", twinCountry: "IN", twinTop: KHAT, isAdult: false, handle: null, handlePlatform: null }))).secret;
+    decoy = (await createEntry(base({ sign: "Libra", country: "US", top: song("x", "y"), twinSign: "Aries", twinTop: song("z", "w"), shared: [{ ...song("q", "r"), plays: null }] }))).secret;
     secrets.push(a, b, kid, decoy);
   });
   afterAll(async () => {
