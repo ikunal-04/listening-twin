@@ -48,7 +48,7 @@ export function EmailPrefs({ secret, email }: { secret: string; email: string | 
   if (email) {
     return (
       <div className="btn-row" style={{ alignItems: "center" }}>
-        <p className="hint" style={{ flex: "1 1 240px" }}>We email <b>{email}</b> when your twin or a closer match shows up.</p>
+        <p className="hint" style={{ flex: "1 1 auto", margin: 0 }}>We email <b>{email}</b> when your twin or a closer match shows up.</p>
         <button type="button" className="plain-btn" disabled={pending} onClick={() => start(async () => setErr(await emailAction(secret, null)))}>Stop emails</button>
       </div>
     );
