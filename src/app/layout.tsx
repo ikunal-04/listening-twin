@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import "./globals.css";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <span><a href="/guide/spotify-audio-twin">Audio Twin guide</a> · <a href="/privacy">Privacy</a> · <a href="/">How it works</a></span>
           </div>
         </footer>
+        <Analytics />
       </body>
     </html>
   );
