@@ -128,6 +128,15 @@
 }
 /* the name across the .wrap in the close (close-word): hand-set per breakpoint, "Listening Twin" is 14 letters */
 #contact .close__word { font-size: min(calc((100vw - 2 * var(--gut)) / 6.6), 194px); white-space: nowrap; }
+/* the name also fits the height its row has left (a 760px laptop screen leaves little), so it never runs
+   into the links under it: the close row is a size container and the name takes what the head row leaves */
+@media (min-width: 640px) {
+  #contact .closing__cta { container-type: size; }
+  /* a short laptop screen: the close and the links sit closer, so the name keeps its room */
+  @media (max-height: 820px) { #contact.closing > .wrap { row-gap: var(--s-5); } }
+  #contact .close__word { font-size: min(calc((100vw - 2 * var(--gut)) / 6.6), 194px, calc((100cqh - 256px) / 1.1)); }
+  @container (max-height: 300px) { #contact .close__word { display: none; } }
+}
 /* pinned-chapters at rest on a phone: its three steps fill two whole screens, so the next section starts on a screen line */
 @media (max-width: 639px) { main > #how[data-moment]:not(.is-live) { min-height: 200lvh; } main > #how[data-moment]:not(.is-live) .mo-pc__visual--lit { aspect-ratio: auto; padding: 16px; } .mini { padding: 16px; gap: 10px; } .mini__pair { grid-template-columns: 1fr 1fr; gap: 8px; } .mini__card { padding: 10px; font-size: 13px; } .mini__field { padding: 8px 12px; } }
 /* the hero's one button at the page's one button height (the triptych's 64px would make a second size) */
