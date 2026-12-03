@@ -55,6 +55,19 @@ async function readScreenshot(file: File, onProgress: (p: number) => void): Prom
   return card;
 }
 
+/**
+ * The card's big text on top, the real select invisible underneath. The native picker then opens
+ * at a normal size (desktop menus copy the select's font) and stays the native wheel on phones.
+ */
+function Big({ text, placeholder, children }: { text: string; placeholder: string; children: React.ReactNode }) {
+  return (
+    <span className="big">
+      <span className={`big__face${text ? "" : " big__face--empty"}`} aria-hidden="true">{text || placeholder}</span>
+      {children}
+    </span>
+  );
+}
+
 function Sign({ name, value, onChange, id }: { name: string; value: string; onChange: (v: string) => void; id: string }) {
   return (
     <select id={id} name={name} required value={value} onChange={(e) => onChange(e.target.value)}>
@@ -194,11 +207,13 @@ export function TwinForm({ countries }: { countries: Country[] }) {
         <label className="tcard__lead" htmlFor="twinCity">Your audio twin is close to</label>
         <div className="tcard__place">
           <input id="twinCity" name="twinCity" placeholder="City" value={card.city} onChange={(e) => setC("city")(e.target.value)} autoComplete="off" />
-          <CountrySelect id="twinCountry" name="twinCountry" value={card.country} onChange={setC("country")} countries={countries} />
+          <Big text={countries.find((c) => c.code === card.country)?.name ?? ""} placeholder="Country">
+            <CountrySelect id="twinCountry" name="twinCountry" value={card.country} onChange={setC("country")} countries={countries} />
+          </Big>
         </div>
         <div className="tcard__grid">
           <label>Age<input name="twinAge" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="next" required placeholder="20" value={card.age} onChange={(e) => setC("age")(e.target.value.replace(/\D/g, "").slice(0, 2))} /></label>
-          <label>Star sign<Sign id="twinSign" name="twinSign" value={card.sign} onChange={setC("sign")} /></label>
+          <label>Star sign<Big text={card.sign} placeholder="Choose"><Sign id="twinSign" name="twinSign" value={card.sign} onChange={setC("sign")} /></Big></label>
           <label>Usually listens<input placeholder="Optional" value={card.listens} onChange={(e) => setC("listens")(e.target.value)} /></label>
           <label>Joined Spotify<input placeholder="Optional" value={card.joined} onChange={(e) => setC("joined")(e.target.value)} /></label>
         </div>
