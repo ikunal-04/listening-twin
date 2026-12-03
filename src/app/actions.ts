@@ -8,6 +8,7 @@ import { songKey } from "@/lib/normalize";
 import { SIGNS } from "@/lib/match";
 import { COUNTRY_CODES } from "@/lib/countries";
 import type { SharedSong } from "@/db/schema";
+import { warmShareCard } from "@/lib/warm";
 
 export type FormState = { error: string | null };
 
@@ -81,6 +82,7 @@ export async function submitEntry(_: FormState, f: FormData): Promise<FormState>
     shared, isAdult, handle, handlePlatform, email,
   });
   after(() => notifyAfterCreate(id).catch((e) => console.error("[notify]", e)));
+  after(() => warmShareCard(id));
   redirect(`/me/${secret}?new=1`);
 }
 

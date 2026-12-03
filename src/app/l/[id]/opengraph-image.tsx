@@ -13,5 +13,6 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     kicker: "Looking for my Wrapped Audio Twin",
     title: `A ${e.twinSign} in ${countryName(e.twinCountry)}. Top song: ${e.twinTopLabel}`,
     lines: e.shared.map((s) => `${s.label}${s.plays ? ` ×${s.plays}` : ""}`),
+    cache: true,
   });
 }

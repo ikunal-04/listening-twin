@@ -9,7 +9,7 @@ export const ogSize = { width: 1200, height: 630 };
 
 const SONG_COLOURS = ["#c4f53a", "#3ee0ff", "#ffe23d", "#ff7a2f"];
 
-export async function ogCard({ kicker, title, lines, foot = "Is this you? twin-unwrapped.live" }: { kicker: string; title: string; lines: string[]; foot?: string }) {
+export async function ogCard({ kicker, title, lines, foot = "Is this you? twin-unwrapped.live", cache = false }: { kicker: string; title: string; lines: string[]; foot?: string; cache?: boolean }) {
   return new ImageResponse(
     (
       <div
@@ -36,6 +36,10 @@ export async function ogCard({ kicker, title, lines, foot = "Is this you? twin-u
         </div>
       </div>
     ),
-    { ...ogSize, fonts: [{ name: "Bricolage", data: await bold, weight: 800, style: "normal" }, { name: "Bricolage", data: await semi, weight: 600, style: "normal" }] },
+    {
+      ...ogSize,
+      // Let the CDN keep it: X gives up on slow card images, and a cold render is slow.
+      headers: cache ? { "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800" } : undefined,
+      fonts: [{ name: "Bricolage", data: await bold, weight: 800, style: "normal" }, { name: "Bricolage", data: await semi, weight: 600, style: "normal" }] },
   );
 }
