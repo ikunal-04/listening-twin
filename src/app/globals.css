@@ -1,6 +1,6 @@
 /* App screens (/find, /me, /l, /privacy) on the same system as the home page: public/assets/system.css
    holds tokens, buttons, fields and the nav; this file adds only the app's own layout. */
-.app-main { position: relative; overflow: hidden; padding: calc(var(--nav) + var(--s-8)) 0 var(--s-9); min-height: 100svh; }
+.app-main { position: relative; overflow-x: clip; padding: calc(var(--nav) + var(--s-8)) 0 var(--s-9); min-height: 100svh; }
 .app-wrap { position: relative; z-index: 1; width: min(100% - 2 * var(--gut), 760px); margin-inline: auto; display: grid; gap: var(--s-7); }
 .app-head { display: grid; gap: var(--s-4); }
 .app-head h1 { font: var(--display-weight) clamp(36px, 3vw + 20px, 56px)/1.04 var(--font-display); letter-spacing: var(--display-tracking); margin: 0; }
@@ -130,3 +130,20 @@
 .tcard__hint { margin: 0; color: var(--muted); font-size: var(--t-small); }
 .handle-row { display: grid; grid-template-columns: 130px 1fr; gap: var(--s-2); }
 @media (max-width: 639px) { .tcard { padding: var(--s-5) var(--s-4); } .tcard__place { grid-template-columns: 1fr; } .drop { padding: var(--s-8) var(--s-5); } }
+
+/* phones: the action first, the button always in reach */
+.drop__how { text-align: center; }
+.tcard { scroll-margin-top: calc(var(--nav) + 12px); }
+.submit-bar { position: sticky; bottom: 0; z-index: 5; display: grid; gap: var(--s-3); padding: var(--s-3) 0 calc(var(--s-3) + env(safe-area-inset-bottom)); margin-bottom: calc(-1 * var(--s-3)); background: linear-gradient(transparent, var(--bg) 28%); }
+body:has(.drop, .tcard, .reading) .app-nav .nav__actions { visibility: hidden; }
+@media (max-width: 639px) {
+  .app-main:has(.drop, .tcard, .reading) { padding-top: calc(var(--nav) + var(--s-5)); }
+  .app-wrap:has(.drop) > .app-head { gap: var(--s-2); }
+  .app-wrap:has(.drop) > .app-head .kicker { display: none; }
+  .app-wrap:has(.drop) > .app-head p { font-size: var(--t-body); }
+  .app-wrap:has(.tcard, .reading) > .app-head { display: none; }
+  .app-wrap:has(.drop) { gap: var(--s-5); }
+  .drop { padding: var(--s-7) var(--s-5); gap: var(--s-2); }
+  .drop__icon { width: 56px; height: 56px; }
+}
+@media (max-width: 420px) { .tcard__grid input, .tcard__grid select { font-size: 19px; padding-inline: 4px; } .tcard__grid { gap: var(--s-4) var(--s-2); } }

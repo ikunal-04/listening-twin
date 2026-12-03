@@ -15,18 +15,44 @@ const toCard = (c: TwinCard): Card => ({
   sign: c.sign ?? "", listens: c.listens ?? "", joined: c.joined ?? "",
 });
 
+// One reader per visit, started early so it is warm by the time the screenshot is picked.
+let progressTo: (p: number) => void = () => {};
+let workerP: Promise<import("tesseract.js").Worker> | null = null;
+function getWorker() {
+  workerP ??= import("tesseract.js").then(({ createWorker }) =>
+    createWorker("eng", 1, { logger: (m) => { if (m.status === "recognizing text") progressTo(m.progress); } }),
+  );
+  workerP.catch(() => { workerP = null; });
+  return workerP;
+}
+
+/** A full-height phone screenshot: keep the middle, where the card's text is, at most 1080 wide. */
+async function prepare(file: File): Promise<File | HTMLCanvasElement> {
+  try {
+    const img = await createImageBitmap(file);
+    const tall = img.height / img.width > 1.7;
+    const y0 = tall ? Math.round(img.height * 0.08) : 0;
+    const h = tall ? Math.round(img.height * 0.66) : img.height;
+    const k = Math.min(1, 1080 / img.width);
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * k);
+    c.height = Math.round(h * k);
+    c.getContext("2d")!.drawImage(img, 0, y0, img.width, h, 0, 0, c.width, c.height);
+    return c;
+  } catch {
+    return file;
+  }
+}
+
 /** Reads the screenshot on the device: the image is never uploaded. */
 async function readScreenshot(file: File, onProgress: (p: number) => void): Promise<TwinCard> {
-  const { createWorker } = await import("tesseract.js");
-  const worker = await createWorker("eng", 1, {
-    logger: (m) => { if (m.status === "recognizing text") onProgress(m.progress); },
-  });
-  try {
-    const { data } = await worker.recognize(file);
-    return parseCard(data.text);
-  } finally {
-    await worker.terminate();
-  }
+  progressTo = onProgress;
+  const [worker, image] = await Promise.all([getWorker(), prepare(file)]);
+  const { data } = await worker.recognize(image);
+  let card = parseCard(data.text);
+  // Missed on the crop? Try the whole picture once.
+  if (!card.sign && !card.age && image !== file) card = parseCard((await worker.recognize(file)).data.text);
+  return card;
 }
 
 function Sign({ name, value, onChange, id }: { name: string; value: string; onChange: (v: string) => void; id: string }) {
@@ -87,6 +113,19 @@ export function TwinForm({ countries }: { countries: Country[] }) {
     setPhase("form");
   }
 
+  // Warm the reader up while they find their screenshot.
+  useEffect(() => {
+    const t = setTimeout(() => { getWorker().catch(() => {}); }, 800);
+    return () => clearTimeout(t);
+  }, []);
+
+  // Once the card shows, bring it into view and point at the first gap.
+  const cardRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (phase !== "form") return;
+    cardRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [phase]);
+
   // Paste a screenshot anywhere on the page.
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
@@ -120,6 +159,7 @@ export function TwinForm({ countries }: { countries: Country[] }) {
           <span className="drop__title">Add your Audio Twin screenshot</span>
           <span className="drop__sub">The card that says “Your audio twin is close to…”. It’s read on your phone and never uploaded.</span>
         </button>
+        <p className="hint drop__how">In Spotify: <b>Wrapped</b> → swipe to <b>Your audio twin</b> → take a screenshot.</p>
         <button type="button" className="plain-btn" style={{ justifySelf: "center" }} onClick={() => setPhase("form")}>No screenshot? Type it in instead</button>
       </div>
     );
@@ -145,9 +185,9 @@ export function TwinForm({ countries }: { countries: Country[] }) {
       <input type="hidden" name="twinListens" value={card.listens} />
       <input type="hidden" name="twinJoined" value={card.joined} />
 
-      <div className="tcard">
+      <div className="tcard" ref={cardRef}>
         <div className="tcard__top">
-          <span className="tcard__label">{shot ? "Your Audio Twin, from your screenshot" : "Your Audio Twin card"}</span>
+          <span className="tcard__label">{shot ? "From your screenshot" : "Your Audio Twin card"}</span>
           <button type="button" className="tcard__swap" onClick={() => fileRef.current?.click()}>{shot ? "Change" : "Use a screenshot"}</button>
         </div>
         {readErr && <p className="tcard__note">{readErr}</p>}
@@ -157,7 +197,7 @@ export function TwinForm({ countries }: { countries: Country[] }) {
           <CountrySelect id="twinCountry" name="twinCountry" value={card.country} onChange={setC("country")} countries={countries} />
         </div>
         <div className="tcard__grid">
-          <label>Age<input name="twinAge" inputMode="numeric" required placeholder="20" value={card.age} onChange={(e) => setC("age")(e.target.value.replace(/\D/g, "").slice(0, 2))} /></label>
+          <label>Age<input name="twinAge" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="next" required placeholder="20" value={card.age} onChange={(e) => setC("age")(e.target.value.replace(/\D/g, "").slice(0, 2))} /></label>
           <label>Star sign<Sign id="twinSign" name="twinSign" value={card.sign} onChange={setC("sign")} /></label>
           <label>Usually listens<input placeholder="Optional" value={card.listens} onChange={(e) => setC("listens")(e.target.value)} /></label>
           <label>Joined Spotify<input placeholder="Optional" value={card.joined} onChange={(e) => setC("joined")(e.target.value)} /></label>
@@ -171,29 +211,31 @@ export function TwinForm({ countries }: { countries: Country[] }) {
           <p>Your twin’s card describes you, so this is how they find you.</p>
         </div>
         <div className="grid2">
-          <div className="field"><label htmlFor="age">Your age</label><input id="age" name="age" inputMode="numeric" required placeholder="22" value={me.age} onChange={(e) => setM("age")(e.target.value.replace(/\D/g, "").slice(0, 2))} /></div>
+          <div className="field"><label htmlFor="age">Your age</label><input id="age" name="age" inputMode="numeric" pattern="[0-9]*" autoComplete="off" enterKeyHint="next" required placeholder="22" value={me.age} onChange={(e) => setM("age")(e.target.value.replace(/\D/g, "").slice(0, 2))} /></div>
           <div className="field"><label htmlFor="sign">Your star sign</label><Sign id="sign" name="sign" value={me.sign} onChange={setM("sign")} /></div>
-          <div className="field"><label htmlFor="city">Your city</label><input id="city" name="city" placeholder="Optional" value={me.city} onChange={(e) => setM("city")(e.target.value)} /></div>
+          <div className="field"><label htmlFor="city">Your city</label><input id="city" name="city" placeholder="Optional" autoComplete="address-level2" value={me.city} onChange={(e) => setM("city")(e.target.value)} /></div>
           <div className="field"><label htmlFor="country">Your country</label><CountrySelect id="country" name="country" value={me.country} onChange={setM("country")} countries={countries} /></div>
         </div>
         <div className="field">
           <label htmlFor="email">Email me when my twin shows up</label>
-          <input id="email" name="email" type="email" autoComplete="email" inputMode="email" placeholder="you@email.com" />
+          <input id="email" name="email" type="email" autoComplete="email" inputMode="email" autoCapitalize="none" placeholder="you@email.com" />
         </div>
         {adult && (
           <div className="field">
             <label htmlFor="handle">Your X or Instagram, to swap if you match</label>
             <div className="handle-row">
               <select name="handlePlatform" aria-label="Where" defaultValue="twitter"><option value="twitter">X</option><option value="instagram">Instagram</option></select>
-              <input id="handle" name="handle" placeholder="@yourname (optional)" autoComplete="off" />
+              <input id="handle" name="handle" placeholder="@yourname (optional)" autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
             </div>
             <p className="hint">Hidden until you both press Reveal.</p>
           </div>
         )}
       </div>
 
-      {state.error && <p className="err" role="alert">{state.error}</p>}
-      <button className="btn btn--primary btn-block" disabled={pending}>{pending ? "Finding…" : "Find my twin"}</button>
+      <div className="submit-bar">
+        {state.error && <p className="err" role="alert">{state.error}</p>}
+        <button className="btn btn--primary btn-block" disabled={pending}>{pending ? "Finding…" : "Find my twin"}</button>
+      </div>
       <p className="hint" style={{ textAlign: "center" }}>Nothing is public. Delete it any time. Not affiliated with Spotify.</p>
     </form>
   );

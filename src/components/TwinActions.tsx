@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { blockAction, deleteAction, emailAction, revealAction } from "@/app/actions";
 
 export function RevealButtons({ secret, targetId, iRevealed, canReveal }: { secret: string; targetId: string; iRevealed: boolean; canReveal: boolean }) {
@@ -20,6 +20,18 @@ export function RevealButtons({ secret, targetId, iRevealed, canReveal }: { secr
       </button>
       {err && <p className="hint" role="alert">{err}</p>}
     </div>
+  );
+}
+
+/** The phone's own share sheet (WhatsApp, Instagram, Messages…). Renders nothing where it is not supported. */
+export function ShareButton({ text, url, label = "Share" }: { text: string; url: string; label?: string }) {
+  const [can, setCan] = useState(false);
+  useEffect(() => { setCan(typeof navigator !== "undefined" && "share" in navigator); }, []);
+  if (!can) return null;
+  return (
+    <button type="button" className="btn btn--secondary" onClick={() => navigator.share({ text, url }).catch(() => {})}>
+      {label}
+    </button>
   );
 }
 

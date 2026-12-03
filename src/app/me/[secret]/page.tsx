@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { getDashboard, isLegacy, twinLine, type TwinView } from "@/lib/entries";
-import { CopyButton, DeleteButton, EmailPrefs, RevealButtons } from "@/components/TwinActions";
+import { CopyButton, DeleteButton, EmailPrefs, RevealButtons, ShareButton } from "@/components/TwinActions";
 
 export const instant = false;
 export const metadata: Metadata = { title: "Your Audio Twin", robots: { index: false } };
@@ -91,6 +91,7 @@ export default async function Me({ params, searchParams }: PageProps<"/me/[secre
         </div>
         <div className="btn-row">
           <a className="btn btn--primary" target="_blank" rel="noreferrer" href={`https://x.com/intent/post?${new URLSearchParams({ text: tweet, url: found ? origin : publicUrl })}`}>Post on X</a>
+          <ShareButton text={tweet} url={found ? origin : publicUrl} label="WhatsApp, Instagram…" />
           <CopyButton text={publicUrl} label="Copy share link" />
         </div>
       </div>
