@@ -9,6 +9,6 @@ export default function Image() {
     kicker: "Spotify Wrapped 2026",
     title: "Find your Audio Twin. The real one.",
     lines: ["Type in what your Audio Twin card says", "Match when your twin types in theirs", "Swap handles if you both say yes"],
-    foot: "Free, no login · listening-twin.vercel.app",
+    foot: "Free, no login · twin-unwrapped.live",
   });
 }

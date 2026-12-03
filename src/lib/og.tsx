@@ -9,7 +9,7 @@ export const ogSize = { width: 1200, height: 630 };
 
 const SONG_COLOURS = ["#c4f53a", "#3ee0ff", "#ffe23d", "#ff7a2f"];
 
-export async function ogCard({ kicker, title, lines, foot = "Is this you? listening-twin.vercel.app" }: { kicker: string; title: string; lines: string[]; foot?: string }) {
+export async function ogCard({ kicker, title, lines, foot = "Is this you? twin-unwrapped.live" }: { kicker: string; title: string; lines: string[]; foot?: string }) {
   return new ImageResponse(
     (
       <div
