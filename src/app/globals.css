@@ -92,3 +92,10 @@
 @media (prefers-reduced-motion: reduce) { .topo { animation: none; } }
 .email-form { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: flex-end; }
 .hint b { color: var(--ink); font-weight: 500; }
+.guide .prose h2 { font: 700 clamp(24px, 1vw + 18px, 32px)/1.15 var(--font-display); letter-spacing: -0.03em; color: var(--ink); margin: var(--s-5) 0 0; }
+.guide .prose h3 { font: 600 var(--t-lead)/1.3 var(--font-text); color: var(--n-lime); margin: var(--s-3) 0 var(--s-1); }
+.guide .prose :is(ul, ol) { margin: 0; padding-left: 1.3em; display: grid; gap: var(--s-2); }
+.guide .prose a { color: var(--n-cyan); }
+.guide .prose { color: var(--ink); }
+.guide .prose ul { list-style: disc; } .guide .prose ol { list-style: decimal; }
+.guide .prose li::marker { color: var(--n-pink); }

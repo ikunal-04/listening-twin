@@ -1,4 +1,4 @@
-export const metadata = { title: "Privacy: Listening Twin" };
+export const metadata = { title: "Privacy", description: "What Listening Twin stores about you, who can see it and how to delete it.", alternates: { canonical: "/privacy" } };
 
 export default function Privacy() {
   return (

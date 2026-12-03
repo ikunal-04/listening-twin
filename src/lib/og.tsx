@@ -9,7 +9,7 @@ export const ogSize = { width: 1200, height: 630 };
 
 const SONG_COLOURS = ["#c4f53a", "#3ee0ff", "#ffe23d", "#ff7a2f"];
 
-export async function ogCard({ kicker, title, lines }: { kicker: string; title: string; lines: string[] }) {
+export async function ogCard({ kicker, title, lines, foot = "Is this you? listening-twin.vercel.app" }: { kicker: string; title: string; lines: string[]; foot?: string }) {
   return new ImageResponse(
     (
       <div
@@ -32,7 +32,7 @@ export async function ogCard({ kicker, title, lines }: { kicker: string; title: 
               {l}
             </div>
           ))}
-          <div style={{ fontSize: 24, fontWeight: 600, marginTop: 14, display: "flex" }}>Is this you? listening-twin.vercel.app</div>
+          <div style={{ fontSize: 24, fontWeight: 600, marginTop: 14, display: "flex" }}>{foot}</div>
         </div>
       </div>
     ),

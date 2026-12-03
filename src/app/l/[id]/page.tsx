@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: PageProps<"/l/[id]">): Promis
   const e = await getById((await params).id);
   if (!e) return {};
   const title = `Looking for my Wrapped Audio Twin: a ${e.twinSign} in ${countryName(e.twinCountry)}`;
-  return { title, description: `Their top song is ${e.twinTopLabel}. Is this you?`, twitter: { card: "summary_large_image" } };
+  return { title: { absolute: title }, description: `Their top song is ${e.twinTopLabel}. Is this you?`, twitter: { card: "summary_large_image" }, robots: { index: false, follow: true } };
 }
 
 export default async function Looking({ params }: PageProps<"/l/[id]">) {
